@@ -9,17 +9,17 @@ const sourceDir = process.env.OBSIDIAN_WEBSITE_DIR || DEFAULT_SOURCE;
 const targetDir = path.resolve(process.cwd(), 'content');
 
 const folderByType = {
-  home: '页面',
-  'research-index': '页面',
-  'publications-index': '页面',
-  'writing-index': '页面',
-  about: '页面',
-  'research-topic': '研究',
-  'publication-group': '论文',
-  project: '项目',
+  home: '固定内容/页面',
+  'research-index': '固定内容/页面',
+  'publications-index': '固定内容/页面',
+  'writing-index': '固定内容/页面',
+  about: '固定内容/页面',
+  'research-topic': '固定内容/研究',
+  'publication-group': '固定内容/论文',
+  project: '固定内容/项目',
   essay: '随笔',
-  work: '工作经历',
-  education: '教育经历',
+  work: '固定内容/工作经历',
+  education: '固定内容/教育经历',
 };
 
 function walkMarkdown(dir, base = dir) {
