@@ -1,0 +1,16 @@
+---
+import EssayPage from '../../../components/EssayPage.astro';
+import { getWritingPage } from '../../../lib/content.js';
+
+export function getStaticPaths() {
+  return getWritingPage().essays
+    .filter((essay) => essay.hasEn)
+    .map((essay) => ({
+      params: { slug: essay.slug },
+      props: { essay },
+    }));
+}
+
+const { essay } = Astro.props;
+---
+<EssayPage essay={essay} lang="en" />

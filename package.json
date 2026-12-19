@@ -4,10 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "prebuild": "node scripts/validate-assets.mjs",
+    "build": "astro build && node scripts/postbuild.mjs",
     "preview": "astro preview",
     "sync": "node scripts/sync-content.mjs",
-    "check:content": "node scripts/check-content.mjs"
+    "check:content": "node scripts/check-content.mjs",
+    "validate": "node scripts/validate-content.mjs && node scripts/validate-assets.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "verify:live": "node scripts/verify-live.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2",

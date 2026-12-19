@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getResearchPage } from '../lib/content.js';
+import { withBase } from '../lib/url.js';
+import { essayPath, pagePath } from '../lib/routes.js';
+import { getPageMeta } from '../lib/page-meta.js';
+
+const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+const meta = getPageMeta('research', lang);
+const { data, topics, projects } = getResearchPage();
+---
+<BaseLayout page="research" lang={lang} title={meta.title} description={meta.description}>
+  <div class="page-head">
+    <div class="role"><span lang="zh-CN">{data.title_zh}</span><span lang="en">{data.title_en}</span></div>
+    <h1><span lang="zh-CN" set:html={data.headline_zh}></span><span lang="en" set:html={data.headline_en}></span></h1>
+    <p class="lead"><span lang="zh-CN">{data.lead_zh}</span><span lang="en">{data.lead_en}</span></p>
+  </div>
+
+  {topics.map((topic) => {
+    const papersHref = topic.papers[0]?.groupSlug
+      ? `${withBase(pagePath('publications', lang))}#${topic.papers[0].groupSlug}`
+      : withBase(pagePath('publications', lang));
+    return (
+      <section class="research-topic" id={topic.slug}>
+        <div class="topic-label">
+          <span class="index">{topic.index}</span>
+          <h2><span lang="zh-CN">{topic.title_zh}</span><span lang="en">{topic.title_en}</span></h2>
+          <p><span lang="zh-CN">{topic.subtitle_zh}</span><span lang="en">{topic.subtitle_en}</span></p>
+        </div>
+        <div class="topic-copy">
+          <p class="question"><span lang="zh-CN">{topic.question_zh}</span><span lang="en">{topic.question_en}</span></p>
+          <div lang="zh-CN" set:html={topic.bodyZh}></div>
+          <div lang="en" set:html={topic.bodyEn}></div>
+          {topic.papers.length > 0 && (
+            <div class="topic-papers">
+              <span class="papers-label"><span lang="zh-CN">{topic.papers_label_zh}</span><span lang="en">{topic.papers_label_en}</span></span>
+              <ul>
+                {topic.papers.map((paper) => (
+                  <li>
+                    <span set:html={paper.citationHtml}></span>
+                    {paper.doi && <> <a
+                      class="doi-link"
+                      href={paper.doi}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`DOI: ${paper.doi}`}
+                    >DOI ↗</a></>}
+                  </li>
+                ))}
+              </ul>
+              <div class="topic-actions">
+                <a class="detail-link" href={papersHref}>
+                  <span lang="zh-CN">查看全部论文</span><span lang="en">See all publications</span> ↗
+                </a>
+                {topic.listedEssays.map((essay) => {
+                  const translated = isEn && essay.en;
+                  const href = essayPath(essay.slug, translated ? 'en' : 'zh', true);
+                  const label = translated ? essay.en.data.title : essay.zh.data.title;
+                  return (
+                    <a class="detail-link" href={withBase(href)}>
+                      <span lang="zh-CN">相关随笔：{label}</span><span lang="en">Related essay: {label}</span> ↗
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="about-block" id="projects">
+    <h2><span lang="zh-CN">{data.projects_title_zh}</span><span lang="en">{data.projects_title_en}</span></h2>
+    <ol class="project-list">
+      {projects.map(({ data: project }) => (
+        <li>
+          <div class="project-meta">
+            <time>{project.dates}</time>
+            <span><span lang="zh-CN">{project.funder_zh} · 主持</span><span lang="en">{project.funder_en} · Principal Investigator</span></span>
+          </div>
+          <h3><span lang="zh-CN">{project.title_zh}</span><span lang="en">{project.title_en}</span></h3>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>

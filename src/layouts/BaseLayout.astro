@@ -1,23 +1,72 @@
 ---
 import '../styles/global.css';
 import { withBase } from '../lib/url.js';
+import { CORE_PAGES, langAttr, otherLang, pagePath, writingListPath } from '../lib/routes.js';
+import { PUBLIC_EMAIL, SCHOLAR_URL, SITE_NAME } from '../lib/page-meta.js';
 
 const {
+  lang = 'zh',
   page = 'home',
   title = '常帅 · 视觉、想象与意识',
   description = '常帅，认知神经科学家，研究视觉、想象与意识。',
+  canonicalPath = null,
+  alternatePath = undefined,
+  switchPath = null,
+  type = 'website',
+  publishedTime = null,
 } = Astro.props;
 
+const isEn = lang === 'en';
+const currentLang = isEn ? 'en' : 'zh';
+const alternateLang = otherLang(currentLang);
+const site = Astro.site ?? new URL('https://aaron-vision.github.io');
+const canonical = new URL(withBase(canonicalPath ?? pagePath(page, currentLang)), site).href;
+const coreAlternate = CORE_PAGES.includes(page) ? pagePath(page, alternateLang) : null;
+const resolvedAlternate = alternatePath === undefined ? coreAlternate : alternatePath;
+const alternateUrl = resolvedAlternate !== null && resolvedAlternate !== undefined
+  ? new URL(withBase(resolvedAlternate), site).href
+  : null;
+const defaultSwitch = resolvedAlternate
+  ?? (page === 'writing-article' ? writingListPath(alternateLang) : pagePath(page, alternateLang));
+const switchHref = withBase(switchPath ?? defaultSwitch);
+const alternateHrefLang = langAttr(alternateLang);
+const ogImage = new URL(withBase('assets/images/sharing/og-cover.png'), site).href;
+const buildId = process.env.GITHUB_SHA || process.env.BUILD_ID || 'local';
+const descriptionText = description;
+
 const nav = [
-  { key: 'home', href: 'index.html', zh: '首页', en: 'Home' },
-  { key: 'research', href: 'research.html', zh: '研究', en: 'Research' },
-  { key: 'publications', href: 'publications.html', zh: '论文', en: 'Papers' },
-  { key: 'writing', href: 'writing.html', zh: '随笔', en: 'Writing' },
-  { key: 'about', href: 'about.html', zh: '关于我', en: 'About' },
+  { key: 'home', zh: '首页', en: 'Home' },
+  { key: 'research', zh: '研究', en: 'Research' },
+  { key: 'publications', zh: '论文', en: 'Papers' },
+  { key: 'writing', zh: '随笔', en: 'Writing' },
+  { key: 'about', zh: '关于我', en: 'About' },
 ];
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE_NAME,
+  alternateName: isEn ? '常帅' : 'Shuai Chang',
+  url: new URL(withBase(pagePath('home', currentLang)), site).href,
+  jobTitle: isEn
+    ? 'Cognitive neuroscientist; Associate Research Fellow'
+    : '认知神经科学家；副研究员',
+  affiliation: {
+    '@type': 'Organization',
+    name: isEn
+      ? 'Zhongshan Ophthalmic Center, Sun Yat-sen University'
+      : '中山大学中山眼科中心',
+  },
+  email: `mailto:${PUBLIC_EMAIL}`,
+  sameAs: [SCHOLAR_URL],
+  knowsAbout: isEn
+    ? ['Visual imagery', 'Aphantasia', 'Binocular vision', 'Strabismus', 'Visual awareness']
+    : ['视觉想象', '心盲', '双眼视觉', '斜视', '视觉意识'],
+};
+const jsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={langAttr(currentLang)}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,31 +74,52 @@ const nav = [
   <link rel="icon" href={withBase('assets/favicon.svg')} type="image/svg+xml">
   <link rel="icon" href={withBase('assets/favicon-32.png')} sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href={withBase('assets/apple-touch-icon.png')}>
-  <meta name="description" content={description}>
+  <meta name="description" content={descriptionText}>
   <meta name="author" content="常帅 Shuai Chang">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="常帅 Shuai Chang">
+  <link rel="canonical" href={canonical}>
+  {alternateUrl && <link rel="alternate" hreflang={langAttr(currentLang)} href={canonical}>}
+  {alternateUrl && <link rel="alternate" hreflang={alternateHrefLang} href={alternateUrl}>}
+  {alternateUrl && <link rel="alternate" hreflang="x-default" href={isEn ? alternateUrl : canonical}>}
+  <meta property="og:type" content={type}>
+  <meta property="og:site_name" content={SITE_NAME}>
   <meta property="og:title" content={title}>
-  <meta property="og:description" content={description}>
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:description" content={descriptionText}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:image:alt" content={isEn ? 'Shuai Chang · Vision, Imagination & Consciousness' : '常帅 · 视觉、想象与意识'}>
+  <meta property="og:locale" content={isEn ? 'en_US' : 'zh_CN'}>
+  <meta property="og:locale:alternate" content={isEn ? 'zh_CN' : 'en_US'}>
+  {publishedTime && <meta property="article:published_time" content={publishedTime}>}
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={title}>
-  <meta name="twitter:description" content={description}>
+  <meta name="twitter:description" content={descriptionText}>
+  <meta name="twitter:image" content={ogImage}>
+  <meta name="site-build" content={buildId}>
+  <script type="application/ld+json" set:html={jsonLd}></script>
+  <script is:inline>try { if (localStorage.getItem('homepage-appearance') === 'light') document.documentElement.classList.add('light'); } catch {}</script>
 </head>
-<body id={page === 'home' ? 'home' : page} data-page={page}>
+<body id={page === 'home' ? 'home' : page} data-page={page} data-lang={currentLang}>
   <header>
-    <a class="brand" href={withBase('about.html')}><span lang="zh-CN">常帅</span><span lang="en">Shuai Chang</span></a>
-    <nav>
+    <a class="brand" href={withBase(pagePath('about', currentLang))}><span lang="zh-CN">常帅</span><span lang="en">Shuai Chang</span></a>
+    <nav aria-label={isEn ? 'Main navigation' : '主导航'}>
       {nav.map((item) => (
-        <a href={withBase(item.href)} aria-current={item.key === page ? 'page' : undefined}>
+        <a
+          href={withBase(pagePath(item.key, currentLang))}
+          aria-current={item.key === page || (page === 'writing-article' && item.key === 'writing') ? 'page' : undefined}
+        >
           <span lang="zh-CN">{item.zh}</span><span lang="en">{item.en}</span>
         </a>
       ))}
     </nav>
     <div class="controls">
-      <button id="language" type="button">English</button>
-      <button id="theme" type="button" aria-label="切换到浅色">
+      <a
+        id="language"
+        href={switchHref}
+        hreflang={alternateHrefLang}
+        lang={alternateHrefLang}
+        aria-label={isEn ? 'Switch to Chinese' : '切换到英文'}
+      >{isEn ? '中文' : 'English'}</a>
+      <button id="theme" type="button" aria-label={isEn ? 'Switch to light mode' : '切换到浅色'}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
           <g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g>
           <path id="moon" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>
@@ -62,10 +132,10 @@ const nav = [
   </main>
   <footer>
     {page !== 'home' && (
-      <a href={withBase('index.html')}><span lang="zh-CN">返回首页 ←</span><span lang="en">Back to home ←</span></a>
+      <a href={withBase(pagePath('home', currentLang))}><span lang="zh-CN">返回首页 ←</span><span lang="en">Back to home ←</span></a>
     )}
-    <a href="https://scholar.google.com/citations?user=jiMQmAkAAAAJ&amp;hl=en">Google Scholar ↗</a>
-    <a href="mailto:aaronchangshuai@outlook.com">Email ↗</a>
+    <a href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>
+    <a href={`mailto:${PUBLIC_EMAIL}`}>Email ↗</a>
     {page === 'home' && (
       <a href="#home"><span lang="zh-CN">返回顶部 ↑</span><span lang="en">Back to top ↑</span></a>
     )}

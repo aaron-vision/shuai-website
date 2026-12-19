@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <radialGradient id="bg" cx="82%" cy="42%" r="70%"><stop offset="0" stop-color="#1b2d50"/><stop offset="1" stop-color="#101829"/></radialGradient>
+ <radialGradient id="blue"><stop stop-color="#7399ff" stop-opacity=".38"/><stop offset="1" stop-color="#7399ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="red"><stop stop-color="#ff825f" stop-opacity=".32"/><stop offset="1" stop-color="#ff825f" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="850" cy="320" r="300" fill="url(#blue)"/><circle cx="1030" cy="305" r="280" fill="url(#red)"/>
+<g fill="none" stroke="#7399ff" opacity=".55"><circle cx="850" cy="320" r="115" stroke-width="1.6" opacity="0.68"/><circle cx="850" cy="320" r="125" stroke-width="1.6" opacity="0.65"/><circle cx="850" cy="320" r="135" stroke-width="1.6" opacity="0.62"/><circle cx="850" cy="320" r="145" stroke-width="1.6" opacity="0.59"/><circle cx="850" cy="320" r="155" stroke-width="1.6" opacity="0.56"/><circle cx="850" cy="320" r="165" stroke-width="1.6" opacity="0.53"/><circle cx="850" cy="320" r="175" stroke-width="1.6" opacity="0.50"/><circle cx="850" cy="320" r="185" stroke-width="1.6" opacity="0.47"/><circle cx="850" cy="320" r="195" stroke-width="1.6" opacity="0.44"/><circle cx="850" cy="320" r="205" stroke-width="1.6" opacity="0.41"/><circle cx="850" cy="320" r="215" stroke-width="1.6" opacity="0.38"/><circle cx="850" cy="320" r="225" stroke-width="1.6" opacity="0.35"/><circle cx="850" cy="320" r="235" stroke-width="1.6" opacity="0.32"/><circle cx="850" cy="320" r="245" stroke-width="1.6" opacity="0.29"/><circle cx="850" cy="320" r="255" stroke-width="1.6" opacity="0.26"/><circle cx="850" cy="320" r="265" stroke-width="1.6" opacity="0.23"/><circle cx="850" cy="320" r="275" stroke-width="1.6" opacity="0.20"/><circle cx="850" cy="320" r="285" stroke-width="1.6" opacity="0.17"/></g>
+<g fill="none" stroke="#ff825f" opacity=".62"><circle cx="1030" cy="305" r="110" stroke-width="1.6" opacity="0.64"/><circle cx="1030" cy="305" r="120" stroke-width="1.6" opacity="0.61"/><circle cx="1030" cy="305" r="130" stroke-width="1.6" opacity="0.58"/><circle cx="1030" cy="305" r="140" stroke-width="1.6" opacity="0.55"/><circle cx="1030" cy="305" r="150" stroke-width="1.6" opacity="0.52"/><circle cx="1030" cy="305" r="160" stroke-width="1.6" opacity="0.49"/><circle cx="1030" cy="305" r="170" stroke-width="1.6" opacity="0.46"/><circle cx="1030" cy="305" r="180" stroke-width="1.6" opacity="0.43"/><circle cx="1030" cy="305" r="190" stroke-width="1.6" opacity="0.40"/><circle cx="1030" cy="305" r="200" stroke-width="1.6" opacity="0.37"/><circle cx="1030" cy="305" r="210" stroke-width="1.6" opacity="0.34"/><circle cx="1030" cy="305" r="220" stroke-width="1.6" opacity="0.31"/><circle cx="1030" cy="305" r="230" stroke-width="1.6" opacity="0.28"/><circle cx="1030" cy="305" r="240" stroke-width="1.6" opacity="0.25"/><circle cx="1030" cy="305" r="250" stroke-width="1.6" opacity="0.22"/><circle cx="1030" cy="305" r="260" stroke-width="1.6" opacity="0.19"/><circle cx="1030" cy="305" r="270" stroke-width="1.6" opacity="0.16"/><circle cx="1030" cy="305" r="280" stroke-width="1.6" opacity="0.13"/></g>
+<circle cx="940" cy="313" r="4" fill="#eef4ff" opacity=".85"/>
+<g font-family="'Avenir Next','Helvetica Neue','PingFang SC',sans-serif">
+<text x="88" y="150" fill="#99b6ff" font-size="23" letter-spacing="3">SHUAI CHANG · 常帅</text>
+<text x="84" y="257" fill="#eef4ff" font-size="66" font-weight="600" letter-spacing="-2">视觉、想象与意识。</text>
+<text x="88" y="344" fill="#eef4ff" font-size="43" font-weight="500" letter-spacing="-1">Vision. Imagination. Consciousness.</text>
+<rect x="88" y="404" width="64" height="3" fill="#ff825f"/>
+<text x="88" y="466" fill="#b9c7e3" font-size="26">认知神经科学家 · 视觉科学研究者</text>
+<text x="88" y="506" fill="#93a5c7" font-size="22">Cognitive neuroscientist &amp; vision scientist</text>
+<text x="88" y="568" fill="#99b6ff" font-size="20" letter-spacing="1">aaron-vision.github.io/shuai-website</text>
+</g></svg>

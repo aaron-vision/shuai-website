@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getWritingPage } from '../lib/content.js';
+import { withBase } from '../lib/url.js';
+import { essayPath } from '../lib/routes.js';
+import { getPageMeta } from '../lib/page-meta.js';
+
+const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+const meta = getPageMeta('writing', lang);
+const { page, essays } = getWritingPage();
+---
+<BaseLayout page="writing" lang={lang} title={meta.title} description={meta.description}>
+  <div class="page-head">
+    <div class="role"><span lang="zh-CN">{page.title_zh}</span><span lang="en">{page.title_en}</span></div>
+    <h1><span lang="zh-CN" set:html={page.headline_zh}></span><span lang="en" set:html={page.headline_en}></span></h1>
+    <p class="lead"><span lang="zh-CN">{page.lead_zh}</span><span lang="en">{page.lead_en}</span></p>
+  </div>
+
+  {essays.map((essay) => {
+    const useEn = isEn && essay.hasEn;
+    const data = useEn ? essay.en.data : essay.zh.data;
+    const excerpt = useEn ? essay.en.excerptHtml : essay.zh.excerptHtml;
+    const fallback = isEn && !essay.hasEn;
+    const href = useEn ? essayPath(essay.slug, 'en', true) : essayPath(essay.slug, 'zh', true);
+    return (
+      <article class="essay essay-list-item" id={essay.slug}>
+        <div class="essay-meta">
+          <span class="index">{essay.index}</span>
+          <span>{data.category || (isEn ? 'Essay' : '科学随笔')}</span>
+        </div>
+        {fallback && <p class="fallback-note">Chinese original · 中文原文</p>}
+        <h2 class="essay-title">
+          <a href={withBase(href)} class={fallback ? 'content-fallback' : undefined} lang={fallback ? 'zh-CN' : undefined}>{data.title}</a>
+        </h2>
+        <div class="essay-excerpt" set:html={excerpt}></div>
+        <a class="essay-link" href={withBase(href)}>
+          <span lang="zh-CN">阅读全文</span><span lang="en">Read the essay</span> ↗
+        </a>
+      </article>
+    );
+  })}
+</BaseLayout>

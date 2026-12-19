@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url.js';
+import { essayPath, essaySwitchPath, pagePath, writingListPath } from '../lib/routes.js';
+import { stripHtml, truncate } from '../lib/page-meta.js';
+import { getAllPapers } from '../lib/content.js';
+
+const { essay, lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+const chosen = isEn ? essay.en : essay.zh;
+const data = chosen.data;
+const papers = getAllPapers();
+const paperMap = new Map(papers.map((paper) => [paper.id, paper]));
+const relatedPapers = (Array.isArray(data.paper_ids) ? data.paper_ids : [])
+  .map((id) => paperMap.get(id))
+  .filter(Boolean);
+const suffix = isEn ? ' · Shuai Chang' : ' · 常帅';
+const description = truncate(stripHtml(essay.zh.excerptHtml), 160);
+const canonicalPath = essayPath(essay.slug, lang, true);
+const alternatePath = essay.hasEn ? essayPath(essay.slug, isEn ? 'zh' : 'en', true) : null;
+const switchPath = essaySwitchPath(essay, lang);
+const backHref = withBase(writingListPath(lang));
+---
+<BaseLayout
+  page="writing-article"
+  lang={lang}
+  title={`${data.title}${suffix}`}
+  description={description}
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath}
+  switchPath={switchPath}
+  type="article"
+  publishedTime={data.date || null}
+>
+  <article class="essay essay-page" id={essay.slug}>
+    <p class="essay-back">
+      <a href={backHref}><span lang="zh-CN">← 返回随笔</span><span lang="en">← All writing</span></a>
+    </p>
+    <div class="essay-meta">
+      <span class="index">{essay.index}</span>
+      <span>{data.category || (isEn ? 'Essay' : '科学随笔')}</span>
+    </div>
+    <h1 class="essay-title">{data.title}</h1>
+    <div class="essay-body" set:html={chosen.html}></div>
+
+    {data.link_url && (
+      <p class="essay-related-link">
+        <a class="essay-link" href={data.link_url} target="_blank" rel="noopener noreferrer">{data.link_label || (isEn ? 'Read more ↗' : '阅读更多 ↗')}</a>
+      </p>
+    )}
+
+    {relatedPapers.length > 0 && (
+      <section class="related-papers" aria-labelledby="related-papers-title">
+        <h2 id="related-papers-title"><span lang="zh-CN">相关论文</span><span lang="en">Related papers</span></h2>
+        <ul>
+          {relatedPapers.map((paper) => (
+            <li>
+              <span class="related-paper-title">{paper.title}</span>
+              <span class="related-paper-meta">{paper.authors} ({paper.year}). <em>{paper.journal}</em>.</span>
+              <span class="related-paper-links">
+                <a class="doi-link" href={paper.doi} target="_blank" rel="noopener noreferrer">DOI ↗</a>
+                <a class="doi-link" href={`${withBase(pagePath('publications', lang))}#${paper.groupSlug}`}>
+                  <span lang="zh-CN">查看论文页</span><span lang="en">Publications</span> ↗
+                </a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</BaseLayout>

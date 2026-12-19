@@ -1,38 +1,57 @@
-import './sync-content.mjs';
+#!/usr/bin/env node
+// 只读检查 Obsidian 公开内容与网站副本，不写入 content/ 或 baseline。
+import os from 'node:os';
+import path from 'node:path';
 import {
-  getHome,
-  getResearchPage,
-  getPublicationsPage,
-  getFeaturedPapers,
-  getWritingPage,
-  getAboutPage,
-} from '../src/lib/content.js';
+  diffFiles,
+  readBaseline,
+  readContentDirectory,
+  scanPublicSource,
+  validatePaths,
+} from './lib/sync.mjs';
+import { compareStats, summarizeStats, validateContentFiles } from './lib/validate.mjs';
 
-const home = getHome();
-const research = getResearchPage();
-const publications = getPublicationsPage();
-const featured = getFeaturedPapers();
-const writing = getWritingPage();
-const about = getAboutPage();
+const repoRoot = process.cwd();
+const sourceInput = process.env.OBSIDIAN_WEBSITE_DIR || path.join(os.homedir(), 'Documents', 'obsidian', '个人网站');
+const targetDir = path.resolve(repoRoot, 'content');
+const paths = validatePaths({ sourceDir: path.resolve(sourceInput), targetDir, repoRoot });
+const errors = [...paths.errors];
 
-const errors = [];
-const expect = (condition, message) => { if (!condition) errors.push(message); };
-
-expect(home.headline_zh && home.headline_en, '首页缺少中英文标题');
-expect(research.topics.length === 3, `研究方向应为 3 个，当前 ${research.topics.length}`);
-expect(research.projects.length === 3, `代表性主持项目应为 3 个，当前 ${research.projects.length}`);
-expect(publications.groups.length === 5, `论文分组应为 5 组，当前 ${publications.groups.length}`);
-const paperCount = publications.groups.reduce((n, g) => n + g.primary.length + g.coauthor.length, 0);
-expect(paperCount === 21, `论文总数应为 21 篇，当前 ${paperCount}`);
-expect(publications.projects.pi.length === 3 && publications.projects.participant.length === 2, '科研项目应为主持 3 项、参与 2 项');
-expect(featured.length === 3, `首页代表论文应为 3 篇，当前 ${featured.length}`);
-expect(writing.essays.length >= 1, '至少需要 1 篇随笔');
-expect(about.works.length === 3, `工作经历应为 3 条，当前 ${about.works.length}`);
-expect(about.education.length === 3, `教育经历应为 3 条，当前 ${about.education.length}`);
+if (!errors.length) {
+  const scanned = scanPublicSource({ sourceDir: paths.sourceDir });
+  errors.push(...scanned.errors);
+  if (!scanned.errors.length) {
+    const validation = validateContentFiles({ files: scanned.files, root: paths.repoRoot });
+    errors.push(...validation.errors);
+    if (validation.stats) {
+      const existing = readContentDirectory(paths.targetDir);
+      const diff = diffFiles(existing, scanned.files);
+      const baseline = readBaseline(paths.repoRoot);
+      const comparison = compareStats(validation.stats, baseline);
+      const pending = diff.additions.length + diff.modifications.length + diff.removals.length;
+      console.log(`公开内容来源：${paths.sourceDir}`);
+      console.log(`统计：${summarizeStats(validation.stats)}`);
+      console.log(`与 content/ 比较：新增 ${diff.additions.length}，修改 ${diff.modifications.length}，撤回 ${diff.removals.length}，未变 ${diff.unchanged.length}`);
+      for (const file of diff.additions) console.log('  ＋（待同步）', file);
+      for (const file of diff.modifications) console.log('  ～（待同步）', file);
+      for (const file of diff.removals) console.log('  －（待撤回）', file);
+      if (scanned.skipped.length) {
+        console.log('未进入公开范围：');
+        for (const item of scanned.skipped) console.log(`  - ${item.path}（${item.reason}）`);
+      }
+      if (!baseline) errors.push('缺少 content-baseline.json，请运行安全同步生成');
+      if (comparison.reductions.length) {
+        errors.push('相对上次基线存在内容减少（需确认后使用 sync --allow-reductions）：');
+        for (const item of comparison.reductions) errors.push(item);
+      }
+      if (pending > 0) errors.push('Obsidian 原稿与 content/ 不一致，请运行 npm run sync');
+      else if (!errors.length) console.log('内容检查通过：Obsidian 原稿与公开副本一致。');
+    }
+  }
+}
 
 if (errors.length) {
-  console.error('内容检查未通过：');
-  for (const message of errors) console.error('  ✗', message);
+  console.error('内容检查未通过（未修改任何文件）：');
+  for (const message of [...new Set(errors)]) console.error('  ✗', message);
   process.exit(1);
 }
-console.log(`内容检查通过：研究方向 ${research.topics.length}，论文 ${paperCount}（首页 ${featured.length}），项目 ${publications.projects.pi.length + publications.projects.participant.length}，随笔 ${writing.essays.length}，工作经历 ${about.works.length}，教育经历 ${about.education.length}`);

@@ -10,6 +10,9 @@ lang: en
 title: Does decoding mean seeing?
 category: Aphantasia · visual awareness
 link_label: Read our reply ↗
+paper_ids:
+  - chang-2025-aphantasia
+  - chang-2025-reply
 ---
 Imagine a striped pattern. You might see it in your mind, or simply know which way the stripes run. Can a brain scan tell those experiences apart?
 

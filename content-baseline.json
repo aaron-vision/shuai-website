@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "files": 26,
+    "researchTopics": 3,
+    "publicationGroups": 5,
+    "papers": 21,
+    "primaryPapers": 12,
+    "coauthorPapers": 9,
+    "featuredPapers": 3,
+    "projects": 5,
+    "piProjects": 3,
+    "participantProjects": 2,
+    "essays": 1,
+    "translatedEssays": 1,
+    "works": 3,
+    "education": 3
+  },
+  "paperIds": [
+    "chang-2013-color-imagery",
+    "chang-2018-motion-imagery",
+    "chang-2020-phantom-color",
+    "chang-2024-unconscious-faces",
+    "chang-2025-aphantasia",
+    "chang-2025-reply",
+    "cui-2026-myopia-emotion",
+    "han-2024-lens-refractive",
+    "han-2025-exotropia-perceptual-learning",
+    "han-2026-childhood-vision",
+    "jiang-2025-binocular-imbalance",
+    "jin-2021-prison-interview",
+    "mao-2026-face-recognition",
+    "tan-2026-exotropia-motor",
+    "wei-2024-exotropia-attention",
+    "yang-2025-exotropia-contrast",
+    "yang-2025-exotropia-reading",
+    "yang-2025-exotropia-surgery-motor",
+    "zhang-2024-myopia-quality-life",
+    "zhang-2026-imagery-suppression",
+    "zheng-2026-monocular-tracking"
+  ],
+  "essaySlugs": [
+    "does-decoding-mean-seeing"
+  ]
+}

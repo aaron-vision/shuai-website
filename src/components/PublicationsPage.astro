@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPublicationsPage } from '../lib/content.js';
+import { getPageMeta } from '../lib/page-meta.js';
+
+const { lang = 'zh' } = Astro.props;
+const meta = getPageMeta('publications', lang);
+const { page, groups, projects } = getPublicationsPage();
+const projectSection = [
+  { key: 'pi', titleZh: page.pi_zh, titleEn: page.pi_en, items: projects.pi },
+  { key: 'participant', titleZh: page.participant_zh, titleEn: page.participant_en, items: projects.participant },
+];
+---
+<BaseLayout page="publications" lang={lang} title={meta.title} description={meta.description}>
+  <div class="page-head">
+    <div class="role"><span lang="zh-CN">{page.title_zh}</span><span lang="en">{page.title_en}</span></div>
+    <h1><span lang="zh-CN" set:html={page.headline_zh}></span><span lang="en" set:html={page.headline_en}></span></h1>
+    <p class="lead"><span lang="zh-CN">{page.lead_zh}</span><span lang="en">{page.lead_en}</span></p>
+    <p class="scholar-link">
+      <a href={page.scholar_url} target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>
+      <span lang="zh-CN">　{page.scholar_note_zh}</span><span lang="en">　{page.scholar_note_en}</span>
+    </p>
+  </div>
+
+  {groups.map((group) => (
+    <section class="pub-group" id={group.slug}>
+      <div class="topic-label">
+        <span class="index">{group.index}</span>
+        <h2><span lang="zh-CN">{group.title_zh}</span><span lang="en">{group.title_en}</span></h2>
+        <p><span lang="zh-CN">{group.subtitle_zh}</span><span lang="en">{group.subtitle_en}</span></p>
+      </div>
+      <div class="pub-copy">
+        {group.primary.length > 0 && (
+          <div class="pub-subgroup">
+            <h3><span lang="zh-CN">{page.primary_zh}</span><span lang="en">{page.primary_en}</span></h3>
+            <ol class="pub-list">
+              {group.primary.map((paper) => (
+                <li class="pub-item">
+                  <div class="pub-top">
+                    <span class="role-tag"><span lang="zh-CN">{paper.roleZh}</span><span lang="en">{paper.roleEn}</span></span>
+                    <time>{paper.year}</time>
+                  </div>
+                  <p>
+                    <span set:html={paper.citationHtml}></span>
+                    {paper.doi && <> <a class="doi-link" href={paper.doi} target="_blank" rel="noopener noreferrer">DOI ↗</a></>}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {group.coauthor.length > 0 && (
+          <details class="pub-subgroup">
+            <summary><span lang="zh-CN">{page.coauthor_zh}</span><span lang="en">{page.coauthor_en}</span></summary>
+            <ol class="pub-list">
+              {group.coauthor.map((paper) => (
+                <li class="pub-item">
+                  <div class="pub-top">
+                    <span class="role-tag other"><span lang="zh-CN">{paper.roleZh}</span><span lang="en">{paper.roleEn}</span></span>
+                    <time>{paper.year}</time>
+                  </div>
+                  <p>
+                    <span set:html={paper.citationHtml}></span>
+                    {paper.doi && <> <a class="doi-link" href={paper.doi} target="_blank" rel="noopener noreferrer">DOI ↗</a></>}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="about-block" id="projects">
+    <h2><span lang="zh-CN">{page.projects_title_zh}</span><span lang="en">{page.projects_title_en}</span></h2>
+    <div class="project-groups">
+      {projectSection.map((group) => (
+        <div>
+          <h3 class="project-group-title"><span lang="zh-CN">{group.titleZh}</span><span lang="en">{group.titleEn}</span></h3>
+          <ol class="project-list">
+            {group.items.map(({ data: project }) => (
+              <li>
+                <div class="project-meta">
+                  <time>{project.dates}</time>
+                  <span><span lang="zh-CN">{project.funder_zh}</span><span lang="en">{project.funder_en}</span></span>
+                </div>
+                <h3><span lang="zh-CN">{project.title_zh}</span><span lang="en">{project.title_en}</span></h3>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

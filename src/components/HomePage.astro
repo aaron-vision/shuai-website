@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getHome, getResearchPage, getFeaturedPapers, getWritingPage } from '../lib/content.js';
+import { withBase } from '../lib/url.js';
+import { essayPath, pagePath } from '../lib/routes.js';
+import { getPageMeta } from '../lib/page-meta.js';
+
+const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+const meta = getPageMeta('home', lang);
+const home = getHome();
+const { topics } = getResearchPage();
+const papers = getFeaturedPapers();
+const { featured } = getWritingPage();
+const hasEnglishFeatured = Boolean(featured?.hasEn);
+const featuredData = featured ? (isEn && hasEnglishFeatured ? featured.en.data : featured.zh.data) : null;
+const featuredExcerpt = featured ? (isEn && hasEnglishFeatured ? featured.en.excerptHtml : featured.zh.excerptHtml) : '';
+const featuredHref = featured ? essayPath(featured.slug, isEn && hasEnglishFeatured ? 'en' : 'zh', true) : '';
+const featuredFallback = Boolean(featured && isEn && !hasEnglishFeatured);
+---
+<BaseLayout page="home" lang={lang} title={meta.title} description={meta.description}>
+  <article class="hero">
+    <div class="intro">
+      <div class="role"><span lang="zh-CN">{home.role_zh}</span><span lang="en">{home.role_en}</span></div>
+      <h1><span lang="zh-CN" set:html={home.headline_zh}></span><span lang="en" set:html={home.headline_en}></span></h1>
+      <p><span lang="zh-CN">{home.intro_zh}</span><span lang="en">{home.intro_en}</span></p>
+      <a class="more" href="#research"><span lang="zh-CN">{home.cta_zh}</span><span lang="en">{home.cta_en}</span>　↓</a>
+    </div>
+    <figure class="vision-art">
+      <svg viewBox="0 0 640 560" aria-hidden="true">
+        <defs>
+          <radialGradient id="blueField"><stop stop-color="#3478ff" stop-opacity=".16"/><stop offset="1" stop-color="#3478ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="redField"><stop stop-color="#ff6a4d" stop-opacity=".14"/><stop offset="1" stop-color="#ff6a4d" stop-opacity="0"/></radialGradient>
+          <linearGradient id="fade" x2="0" y2="1"><stop offset=".72" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+          <mask id="ringFade"><rect width="640" height="500" fill="url(#fade)"/></mask>
+        </defs>
+        <ellipse cx="296" cy="248" rx="208" ry="208" fill="url(#blueField)"/>
+        <ellipse cx="410" cy="238" rx="196" ry="196" fill="url(#redField)"/>
+        <g id="waves" fill="none" mask="url(#ringFade)"></g>
+        <circle cx="354" cy="240" r="3" fill="var(--ink)" opacity=".75"/>
+      </svg>
+    </figure>
+  </article>
+
+  <section id="research">
+    <h2><span lang="zh-CN">研究方向</span><span lang="en">Research</span></h2>
+    <div>
+      {topics.map((topic, i) => (
+        <details open={i === 0}>
+          <summary><span lang="zh-CN">{topic.title_zh}</span><span lang="en">{topic.title_en}</span></summary>
+          <p><span lang="zh-CN">{topic.summary_zh}</span><span lang="en">{topic.summary_en}</span></p>
+          <a class="detail-link" href={`${withBase(pagePath('research', lang))}#${topic.slug}`}>
+            <span lang="zh-CN">了解研究方向</span><span lang="en">Explore this research</span> ↗
+          </a>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section id="papers">
+    <h2><span lang="zh-CN">代表论文</span><span lang="en">Selected papers</span></h2>
+    <div>
+      {papers.map((paper) => (
+        <a href={paper.doi} target="_blank" rel="noopener noreferrer">
+          <small>{paper.year} · {paper.journal}</small>
+          <span>{paper.title}</span> ↗
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {featured && (
+    <section id="writing">
+      <h2><span lang="zh-CN">科学随笔</span><span lang="en">Writing</span></h2>
+      <div>
+        <p class="featured-kicker">
+          <span class="index">{featured.index}</span>
+          <span><span lang="zh-CN">{featured.zh.data.category || '科学随笔'}</span><span lang="en">{featured.en?.data.category || featured.zh.data.category || 'Essay'}</span></span>
+        </p>
+        <h3 class="featured-title">
+          {featuredFallback
+            ? <span class="content-fallback" lang="zh-CN">{featured.zh.data.title}</span>
+            : <span>{featuredData.title}</span>}
+        </h3>
+        {featuredFallback && <p class="fallback-note">Chinese original · 中文原文</p>}
+        <div class="featured-excerpt" set:html={featuredExcerpt}></div>
+        <a class="detail-link" href={withBase(featuredHref)}><span lang="zh-CN">阅读全文</span><span lang="en">Read the essay</span> ↗</a>
+        {featuredData.link_url && (
+          <a class="detail-link secondary" href={featuredData.link_url} target="_blank" rel="noopener noreferrer">{featuredData.link_label || 'DOI'} ↗</a>
+        )}
+      </div>
+    </section>
+  )}
+</BaseLayout>
