@@ -23,6 +23,10 @@ html body .brand [lang]{display:inline}
 html[lang="en"] .role{font-size:16px;letter-spacing:.01em}
 h1{margin:24px 0 28px;font-weight:500;font-size:clamp(52px,6.2vw,84px);line-height:1.2;letter-spacing:-.035em}
 html[lang="en"] h1{font-weight:600;font-size:clamp(52px,6.8vw,88px);line-height:1.06;letter-spacing:-.06em}
+.zh-line{display:block;line-height:1.16}
+.zh-1{font-size:.82em}
+.zh-2{font-size:.95em}
+.zh-3{font-size:1.08em}
 i{color:var(--red);font-style:normal}
 p{color:var(--soft);max-width:58ch;margin:0 0 1em}
 .hero p{font-size:clamp(17px,1.45vw,19.5px);letter-spacing:.015em;line-height:1.85;max-width:20em}
