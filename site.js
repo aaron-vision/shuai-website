@@ -31,6 +31,10 @@ const headings = {
     zh: '关于我 · 常帅',
     en: 'About · Shuai Chang',
   },
+  research: {
+    zh: '研究 · 常帅',
+    en: 'Research · Shuai Chang',
+  },
 };
 
 function updateLabels() {
