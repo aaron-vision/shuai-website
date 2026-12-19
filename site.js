@@ -72,3 +72,17 @@ theme.onclick = () => {
 };
 try { root.classList.toggle('light', localStorage.getItem('homepage-appearance') === 'light'); } catch {}
 updateLabels();
+
+// 头像备选临时预览，确定后再移除。
+const portraitImg = document.querySelector('#portrait-img');
+if (portraitImg) {
+  const choices = [...document.querySelectorAll('.portrait-choices button')];
+  const choose = (src) => {
+    const option = choices.find((b) => b.dataset.src === src) || choices[0];
+    portraitImg.src = option.dataset.src;
+    choices.forEach((b) => b.setAttribute('aria-pressed', b === option));
+  };
+  choices.forEach((b) => { b.onclick = () => choose(b.dataset.src); });
+  const selected = new URLSearchParams(location.search).get('portrait');
+  if (selected) choose(`portrait-candidates/${selected}.jpg`);
+}

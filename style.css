@@ -55,6 +55,11 @@ html[lang="en"] .about-hero h1{font-size:clamp(42px,4.85vw,66px);line-height:1.1
 html[lang="en"] .about-hero p{font-size:20.5px;line-height:1.62;letter-spacing:-.005em;max-width:38em}
 .portrait{margin:0;width:100%;max-width:256px;justify-self:end}
 .portrait img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border-radius:3px;border:1px solid var(--line);box-shadow:-12px 0 30px -23px color-mix(in srgb,var(--blue) 55%,transparent),12px 0 30px -23px color-mix(in srgb,var(--red) 55%,transparent)}
+.portrait-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.choices-label{width:100%;font-size:12px;line-height:1.6;color:var(--soft);letter-spacing:.03em;margin-bottom:2px}
+.portrait-choices button{font-size:12.5px;line-height:1.5;padding:4px 9px;border:1px solid var(--line);border-radius:3px;color:var(--soft);background:none}
+.portrait-choices button:hover{color:var(--ink);border-color:var(--blue)}
+.portrait-choices button[aria-pressed="true"]{color:var(--bg);background:var(--blue);border-color:var(--blue)}
 .about-block{display:grid;grid-template-columns:27% 73%;border-top:1px solid var(--line);padding:42px 0 54px}
 .about-block>h2::before{content:"";display:block;width:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--red));margin-bottom:10px}
 .timeline{list-style:none;margin:0;padding:0}
