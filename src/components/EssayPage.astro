@@ -15,7 +15,7 @@ const relatedPapers = (Array.isArray(data.paper_ids) ? data.paper_ids : [])
   .map((id) => paperMap.get(id))
   .filter(Boolean);
 const suffix = isEn ? ' · Shuai Chang' : ' · 常帅';
-const description = truncate(stripHtml(essay.zh.excerptHtml), 160);
+const description = truncate(stripHtml(chosen.excerptHtml), 160);
 const canonicalPath = essayPath(essay.slug, lang, true);
 const alternatePath = essay.hasEn ? essayPath(essay.slug, isEn ? 'zh' : 'en', true) : null;
 const switchPath = essaySwitchPath(essay, lang);
@@ -30,7 +30,7 @@ const backHref = withBase(writingListPath(lang));
   alternatePath={alternatePath}
   switchPath={switchPath}
   type="article"
-  publishedTime={data.date || null}
+  publishedTime={chosen.dateKey || null}
 >
   <article class="essay essay-page" id={essay.slug}>
     <p class="essay-back">

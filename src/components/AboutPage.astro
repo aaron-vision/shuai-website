@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAboutPage } from '../lib/content.js';
 import { withBase } from '../lib/url.js';
-import { getPageMeta } from '../lib/page-meta.js';
+import { getPageMeta, PUBLIC_EMAIL } from '../lib/page-meta.js';
 
 const { lang = 'zh' } = Astro.props;
 const isEn = lang === 'en';
@@ -65,7 +65,7 @@ const portraitAlt = isEn ? about.portrait_alt_en : about.portrait_alt_zh;
     <h2><span lang="zh-CN">{about.collaboration_title_zh}</span><span lang="en">{about.collaboration_title_en}</span></h2>
     <div class="about-copy">
       <p><span lang="zh-CN">{about.collaboration_zh}</span><span lang="en">{about.collaboration_en}</span></p>
-      <p class="collaboration-contact"><a href="mailto:aaronchangshuai@outlook.com">aaronchangshuai@outlook.com ↗</a></p>
+      <p class="collaboration-contact"><a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL} ↗</a></p>
     </div>
   </section>
 </BaseLayout>

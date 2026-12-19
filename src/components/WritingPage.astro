@@ -33,7 +33,11 @@ const { page, essays } = getWritingPage();
         <h2 class="essay-title">
           <a href={withBase(href)} class={fallback ? 'content-fallback' : undefined} lang={fallback ? 'zh-CN' : undefined}>{data.title}</a>
         </h2>
-        <div class="essay-excerpt" set:html={excerpt}></div>
+        <div
+          class:list={['essay-excerpt', { 'content-fallback-block': fallback }]}
+          lang={fallback ? 'zh-CN' : undefined}
+          set:html={excerpt}
+        ></div>
         <a class="essay-link" href={withBase(href)}>
           <span lang="zh-CN">阅读全文</span><span lang="en">Read the essay</span> ↗
         </a>

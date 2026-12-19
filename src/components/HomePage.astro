@@ -83,10 +83,14 @@ const featuredFallback = Boolean(featured && isEn && !hasEnglishFeatured);
             : <span>{featuredData.title}</span>}
         </h3>
         {featuredFallback && <p class="fallback-note">Chinese original · 中文原文</p>}
-        <div class="featured-excerpt" set:html={featuredExcerpt}></div>
+        <div
+          class:list={['featured-excerpt', { 'content-fallback-block': featuredFallback }]}
+          lang={featuredFallback ? 'zh-CN' : undefined}
+          set:html={featuredExcerpt}
+        ></div>
         <a class="detail-link" href={withBase(featuredHref)}><span lang="zh-CN">阅读全文</span><span lang="en">Read the essay</span> ↗</a>
         {featuredData.link_url && (
-          <a class="detail-link secondary" href={featuredData.link_url} target="_blank" rel="noopener noreferrer">{featuredData.link_label || 'DOI'} ↗</a>
+          <a class="detail-link secondary" href={featuredData.link_url} target="_blank" rel="noopener noreferrer">{featuredData.link_label || 'DOI ↗'}</a>
         )}
       </div>
     </section>
