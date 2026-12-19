@@ -109,8 +109,13 @@ html[lang="en"] .page-head .scholar-link{font-size:15px}
 .pub-copy{min-width:0}
 .pub-subgroup+.pub-subgroup{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
 .pub-subgroup h3{font-size:17px;line-height:1.5;font-weight:600;margin:0 0 16px;color:var(--blue);letter-spacing:.02em}
-.pub-subgroup h3::before,.project-group-title::before{content:"";display:inline-block;width:15px;height:1px;background:var(--red);vertical-align:middle;margin-right:9px;opacity:.85}
-html[lang="en"] .pub-subgroup h3{font-size:18.5px}
+.pub-subgroup>summary{list-style:none;cursor:pointer;font-size:17px;line-height:1.5;font-weight:600;margin:0;color:var(--blue);letter-spacing:.02em}
+.pub-subgroup>summary::-webkit-details-marker{display:none}
+.pub-subgroup>summary:hover{color:var(--blue)}
+.pub-subgroup[open]>summary{margin-bottom:16px}
+.pub-subgroup>summary:after{font-weight:400;color:var(--blue)}
+html[lang="en"] .pub-subgroup h3,html[lang="en"] .pub-subgroup>summary{font-size:18.5px}
+.pub-subgroup h3::before,.pub-subgroup>summary::before,.project-group-title::before{content:"";display:inline-block;width:15px;height:1px;background:var(--red);vertical-align:middle;margin-right:9px;opacity:.85}
 .pub-list{list-style:none;margin:0;padding:0}
 .pub-item{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--line)}
 .pub-item:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
