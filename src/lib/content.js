@@ -7,9 +7,17 @@ const CONTENT_DIR = path.resolve(process.cwd(), 'content');
 
 marked.setOptions({ gfm: true, breaks: false });
 
-const entries = fs
-  .readdirSync(CONTENT_DIR)
-  .filter((file) => file.endsWith('.md'))
+function walkMarkdown(dir, base = dir) {
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walkMarkdown(full, base));
+    else if (entry.name.endsWith('.md')) files.push(path.relative(base, full));
+  }
+  return files;
+}
+
+const entries = walkMarkdown(CONTENT_DIR)
   .sort()
   .map((file) => {
     const raw = fs.readFileSync(path.join(CONTENT_DIR, file), 'utf8');

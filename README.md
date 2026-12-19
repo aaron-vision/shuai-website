@@ -10,6 +10,13 @@ Astro 静态网站，部署在 GitHub Pages：
 
 ```text
 ~/Documents/obsidian/个人网站/
+├── 页面/          # 首页、研究、论文、随笔、关于我
+├── 研究/          # 研究方向
+├── 论文/          # 论文分组
+├── 项目/          # 科研项目
+├── 随笔/          # 随笔文章（中英文）
+├── 工作经历/
+└── 教育经历/
 ```
 
 在该文件夹中编辑 Markdown 后，运行同步和检查：
@@ -19,7 +26,7 @@ cd ~/Documents/GitHub/shuai-website
 npm run check:content
 ```
 
-`npm run check:content` 会把通过校验的公开内容同步到 `content/`，并检查首页、研究、论文、随笔和关于我所需的字段。私人规划笔记位于 Obsidian 的 `04_日常工作/个人网站/`，不会进入本仓库。
+`npm run check:content` 会把通过校验的公开内容按目录结构同步到 `content/`，并检查首页、研究、论文、随笔和关于我所需的字段。私人规划笔记位于 Obsidian 的 `04_日常工作/个人网站/`，不会进入本仓库。
 
 ## 本地开发
 

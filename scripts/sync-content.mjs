@@ -8,73 +8,92 @@ const DEFAULT_SOURCE = '/Users/aaron/Documents/obsidian/个人网站';
 const sourceDir = process.env.OBSIDIAN_WEBSITE_DIR || DEFAULT_SOURCE;
 const targetDir = path.resolve(process.cwd(), 'content');
 
-const allowedTypes = new Set([
-  'home',
-  'research-index',
-  'research-topic',
-  'publications-index',
-  'publication-group',
-  'project',
-  'writing-index',
-  'essay',
-  'about',
-  'work',
-  'education',
-]);
+const folderByType = {
+  home: '页面',
+  'research-index': '页面',
+  'publications-index': '页面',
+  'writing-index': '页面',
+  about: '页面',
+  'research-topic': '研究',
+  'publication-group': '论文',
+  project: '项目',
+  essay: '随笔',
+  work: '工作经历',
+  education: '教育经历',
+};
+
+function walkMarkdown(dir, base = dir) {
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...walkMarkdown(full, base));
+    } else if (entry.name.endsWith('.md')) {
+      files.push(path.relative(base, full));
+    }
+  }
+  return files.sort();
+}
 
 if (!fs.existsSync(sourceDir)) {
   console.error(`找不到公开内容文件夹：${sourceDir}`);
   process.exit(1);
 }
 
+fs.rmSync(targetDir, { recursive: true, force: true });
 fs.mkdirSync(targetDir, { recursive: true });
 
-const sourceFiles = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.md')).sort();
+const sourceFiles = walkMarkdown(sourceDir);
 const synced = [];
 const skipped = [];
 const errors = [];
 const essayKeys = new Set();
 
-for (const name of sourceFiles) {
-  const raw = fs.readFileSync(path.join(sourceDir, name), 'utf8');
+for (const relPath of sourceFiles) {
+  const raw = fs.readFileSync(path.join(sourceDir, relPath), 'utf8');
   let parsed;
   try {
     parsed = matter(raw);
   } catch (error) {
-    errors.push(`${name}: frontmatter 解析失败：${error.message}`);
+    errors.push(`${relPath}: frontmatter 解析失败：${error.message}`);
     continue;
   }
   const data = parsed.data || {};
   if (data.publish === false) {
-    skipped.push(`${name}（publish: false）`);
+    skipped.push(`${relPath}（publish: false）`);
     continue;
   }
-  if (!allowedTypes.has(data.type)) {
-    skipped.push(`${name}（非网站内容类型）`);
+  const expectedFolder = folderByType[data.type];
+  if (!expectedFolder) {
+    skipped.push(`${relPath}（非网站内容类型）`);
+    continue;
+  }
+  const folder = path.dirname(relPath);
+  if (folder !== expectedFolder) {
+    errors.push(`${relPath}: 应放在「${expectedFolder}/」文件夹中`);
     continue;
   }
   if (data.type === 'essay') {
     if (!data.slug || !data.lang || !data.title) {
-      errors.push(`${name}: 随笔需要 slug、lang 和 title`);
+      errors.push(`${relPath}: 随笔需要 slug、lang 和 title`);
       continue;
     }
     const key = `${data.slug}:${data.lang}`;
     if (essayKeys.has(key)) {
-      errors.push(`${name}: 存在重复的 slug/lang：${key}`);
+      errors.push(`${relPath}: 存在重复的 slug/lang：${key}`);
       continue;
     }
     essayKeys.add(key);
   }
   if (data.type === 'publication-group' && !data.slug) {
-    errors.push(`${name}: 论文分组需要 slug`);
+    errors.push(`${relPath}: 论文分组需要 slug`);
     continue;
   }
-  fs.writeFileSync(path.join(targetDir, name), raw, 'utf8');
-  synced.push(name);
-}
-
-for (const name of fs.readdirSync(targetDir).filter((file) => file.endsWith('.md'))) {
-  if (!synced.includes(name)) fs.unlinkSync(path.join(targetDir, name));
+  const target = path.join(targetDir, relPath);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, raw, 'utf8');
+  synced.push(relPath);
 }
 
 console.log(`公开内容来源：${sourceDir}`);
