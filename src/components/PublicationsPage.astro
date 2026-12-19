@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicArt from './TopicArt.astro';
 import { getPublicationsPage } from '../lib/content.js';
 import { getPageMeta } from '../lib/page-meta.js';
 
@@ -13,6 +14,7 @@ const projectSection = [
 ---
 <BaseLayout page="publications" lang={lang} title={meta.title} description={meta.description}>
   <div class="page-head">
+    <TopicArt slug="awareness" large />
     <div class="role"><span lang="zh-CN">{page.title_zh}</span><span lang="en">{page.title_en}</span></div>
     <h1><span lang="zh-CN" set:html={page.headline_zh}></span><span lang="en" set:html={page.headline_en}></span></h1>
     <p class="lead"><span lang="zh-CN">{page.lead_zh}</span><span lang="en">{page.lead_en}</span></p>
@@ -23,8 +25,9 @@ const projectSection = [
   </div>
 
   {groups.map((group) => (
-    <section class="pub-group" id={group.slug}>
+    <section class="pub-group" id={group.slug} data-topic={group.slug}>
       <div class="topic-label">
+        <TopicArt slug={group.slug}/>
         <span class="index">{group.index}</span>
         <h2><span lang="zh-CN">{group.title_zh}</span><span lang="en">{group.title_en}</span></h2>
         <p><span lang="zh-CN">{group.subtitle_zh}</span><span lang="en">{group.subtitle_en}</span></p>

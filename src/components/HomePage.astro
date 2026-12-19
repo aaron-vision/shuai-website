@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicArt from './TopicArt.astro';
 import { getHome, getResearchPage, getFeaturedPapers, getWritingPage } from '../lib/content.js';
 import { withBase } from '../lib/url.js';
 import { essayPath, pagePath } from '../lib/routes.js';
@@ -27,17 +28,24 @@ const featuredFallback = Boolean(featured && isEn && !hasEnglishFeatured);
       <a class="more" href="#research"><span lang="zh-CN">{home.cta_zh}</span><span lang="en">{home.cta_en}</span>　↓</a>
     </div>
     <figure class="vision-art">
-      <svg viewBox="0 0 640 560" aria-hidden="true">
+      <svg viewBox="33 0 640 560" aria-hidden="true">
         <defs>
           <radialGradient id="blueField"><stop stop-color="#3478ff" stop-opacity=".16"/><stop offset="1" stop-color="#3478ff" stop-opacity="0"/></radialGradient>
           <radialGradient id="redField"><stop stop-color="#ff6a4d" stop-opacity=".14"/><stop offset="1" stop-color="#ff6a4d" stop-opacity="0"/></radialGradient>
           <linearGradient id="fade" x2="0" y2="1"><stop offset=".72" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
-          <mask id="ringFade"><rect width="640" height="500" fill="url(#fade)"/></mask>
+          <mask id="ringFade"><rect x="33" width="640" height="500" fill="url(#fade)"/></mask>
         </defs>
         <ellipse cx="296" cy="248" rx="208" ry="208" fill="url(#blueField)"/>
         <ellipse cx="410" cy="238" rx="196" ry="196" fill="url(#redField)"/>
-        <g id="waves" fill="none" mask="url(#ringFade)"></g>
-        <circle cx="354" cy="240" r="3" fill="var(--ink)" opacity=".75"/>
+        <g id="waves" fill="none" mask="url(#ringFade)">
+          {[247,459].map((cx, side) => Array.from({length:23}, (_,i) => {
+            // 前三环为正圆，外圈的横纵半径逐渐分开。
+            const r = 84 + i * 4.9;
+            const t = (Math.max(0, i - 2) / 20) ** 2;
+            return <ellipse cx={cx} cy="242" rx={r+7*t} ry={r-26*t}
+              stroke={side ? 'var(--red)' : 'var(--wave)'} opacity={.72-i*.022}/>;
+          }))}
+        </g>
       </svg>
     </figure>
   </article>
@@ -47,7 +55,7 @@ const featuredFallback = Boolean(featured && isEn && !hasEnglishFeatured);
     <div>
       {topics.map((topic, i) => (
         <details open={i === 0}>
-          <summary><span lang="zh-CN">{topic.title_zh}</span><span lang="en">{topic.title_en}</span></summary>
+          <summary data-topic={topic.slug}><TopicArt slug={topic.slug}/><span lang="zh-CN">{topic.title_zh}</span><span lang="en">{topic.title_en}</span></summary>
           <p><span lang="zh-CN">{topic.summary_zh}</span><span lang="en">{topic.summary_en}</span></p>
           <a class="detail-link" href={`${withBase(pagePath('research', lang))}#${topic.slug}`}>
             <span lang="zh-CN">了解研究方向</span><span lang="en">Explore this research</span> ↗

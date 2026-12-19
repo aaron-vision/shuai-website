@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicArt from './TopicArt.astro';
 import { getResearchPage } from '../lib/content.js';
 import { withBase } from '../lib/url.js';
 import { essayPath, pagePath } from '../lib/routes.js';
@@ -12,6 +13,7 @@ const { data, topics, projects } = getResearchPage();
 ---
 <BaseLayout page="research" lang={lang} title={meta.title} description={meta.description}>
   <div class="page-head">
+    <TopicArt slug="binocular" large />
     <div class="role"><span lang="zh-CN">{data.title_zh}</span><span lang="en">{data.title_en}</span></div>
     <h1><span lang="zh-CN" set:html={data.headline_zh}></span><span lang="en" set:html={data.headline_en}></span></h1>
     <p class="lead"><span lang="zh-CN">{data.lead_zh}</span><span lang="en">{data.lead_en}</span></p>
@@ -22,8 +24,9 @@ const { data, topics, projects } = getResearchPage();
       ? `${withBase(pagePath('publications', lang))}#${topic.papers[0].groupSlug}`
       : withBase(pagePath('publications', lang));
     return (
-      <section class="research-topic" id={topic.slug}>
-        <div class="topic-label">
+    <section class="research-topic" id={topic.slug} data-topic={topic.slug}>
+      <div class="topic-label">
+        <TopicArt slug={topic.slug}/>
           <span class="index">{topic.index}</span>
           <h2><span lang="zh-CN">{topic.title_zh}</span><span lang="en">{topic.title_en}</span></h2>
           <p><span lang="zh-CN">{topic.subtitle_zh}</span><span lang="en">{topic.subtitle_en}</span></p>

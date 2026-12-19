@@ -1,0 +1,19 @@
+---
+const { slug, large = false } = Astro.props;
+const seq = (n) => Array.from({length:n}, (_, i) => i);
+---
+<svg aria-hidden="true" class={large ? 'watermark' : 'motif'} data-topic={slug} viewBox="0 0 100 100" fill="none">
+  {['minds-eye','imagery'].includes(slug) ?
+    seq(10).map(i => <circle r={6+i*4} cx="50" cy="50" opacity={1-i*.085} stroke-width="2.3" stroke="currentColor"/>) :
+    ['binocular','strabismus'].includes(slug) ?
+    seq(2).map(k => seq(6).map(i => <circle cx={34+k*32} cy="50" r={12+i*4} stroke={k?'var(--wave)':'var(--red)'} stroke-width="1.8"/>)) :
+    slug==='awareness' ?
+    seq(3).map(i => <path transform={`rotate(${120*i} 50 54)`} d="M40 42 A21 21 0 1 1 60 42 L50 25Z" fill="currentColor" opacity={1-i*.21}/>) :
+    slug==='clinical' ?
+    seq(4).map(i => {
+      const x=26+i%2*48, y=26+Math.floor(i/2)*48;
+      return <circle cx={x} cy={y} r="16" stroke="currentColor" stroke-width="8" stroke-dasharray="86 15" transform={`rotate(${90*i+25} ${x} ${y})`}/>;
+    }) :
+    seq(3).map(i => <circle transform={`rotate(${120*i} 50 54)`} cx="50" cy="34" r="25" stroke="var(--soft)" stroke-width="3"/>)
+  }
+</svg>

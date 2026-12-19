@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
 import { withBase } from '../lib/url.js';
 import { CORE_PAGES, langAttr, otherLang, pagePath, writingListPath } from '../lib/routes.js';
 import { PUBLIC_EMAIL, SCHOLAR_URL, SITE_NAME } from '../lib/page-meta.js';
@@ -100,7 +101,7 @@ const jsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
 </head>
 <body id={page === 'home' ? 'home' : page} data-page={page} data-lang={currentLang}>
   <header>
-    <a class="brand" href={withBase(pagePath('about', currentLang))}><span lang="zh-CN">常帅</span><span lang="en">Shuai Chang</span></a>
+    <a class="brand" href={withBase(pagePath('about', currentLang))}><BrandMark /><span lang="zh-CN">常帅</span><span lang="en">Shuai Chang</span></a>
     <nav aria-label={isEn ? 'Main navigation' : '主导航'}>
       {nav.map((item) => (
         <a
@@ -131,6 +132,7 @@ const jsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
     <slot />
   </main>
   <footer>
+    <BrandMark />
     {page !== 'home' && (
       <a href={withBase(pagePath('home', currentLang))}><span lang="zh-CN">返回首页 ←</span><span lang="en">Back to home ←</span></a>
     )}
