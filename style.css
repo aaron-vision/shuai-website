@@ -54,8 +54,8 @@ html[lang="en"] .about-hero h1{font-size:clamp(42px,4.85vw,66px);line-height:1.1
 .about-hero p{font-size:17.5px;line-height:1.95;max-width:35em;margin-bottom:0}
 html[lang="en"] .about-hero p{font-size:20.5px;line-height:1.62;letter-spacing:-.005em;max-width:38em}
 .portrait{position:relative;isolation:isolate;margin:0;width:100%;max-width:276px;justify-self:end}
-.portrait::before{content:"";position:absolute;z-index:-1;inset:1% -7% 0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 43% 45%,color-mix(in srgb,var(--red) 24%,transparent),transparent 70%),radial-gradient(ellipse 58% 54% at 61% 43%,color-mix(in srgb,var(--blue) 27%,transparent),transparent 70%)}
-:root.light .portrait::before{background:radial-gradient(ellipse 60% 55% at 43% 45%,color-mix(in srgb,var(--red) 15%,transparent),transparent 70%),radial-gradient(ellipse 58% 54% at 61% 43%,color-mix(in srgb,var(--blue) 17%,transparent),transparent 70%)}
+.portrait::before{content:"";position:absolute;z-index:-1;inset:1% -7% 0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 43% 45%,color-mix(in srgb,var(--red) 16%,transparent),transparent 70%),radial-gradient(ellipse 58% 54% at 61% 43%,color-mix(in srgb,var(--blue) 18%,transparent),transparent 70%)}
+:root.light .portrait::before{background:radial-gradient(ellipse 60% 55% at 43% 45%,color-mix(in srgb,var(--red) 10%,transparent),transparent 70%),radial-gradient(ellipse 58% 54% at 61% 43%,color-mix(in srgb,var(--blue) 11%,transparent),transparent 70%)}
 .portrait img{display:block;width:100%;height:auto}
 .about-block{display:grid;grid-template-columns:27% 73%;border-top:1px solid var(--line);padding:42px 0 54px}
 .about-block>h2::before{content:"";display:block;width:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--red));margin-bottom:10px}
