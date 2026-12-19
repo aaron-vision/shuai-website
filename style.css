@@ -21,7 +21,7 @@ html body .brand [lang]{display:inline}
 .intro{z-index:1}
 .role{font-size:14px;letter-spacing:.06em;color:var(--soft)}
 html[lang="en"] .role{font-size:16px;letter-spacing:.01em}
-h1{margin:24px 0 28px;font-weight:500;font-size:clamp(46px,5.6vw,76px);line-height:1.22;letter-spacing:-.035em}
+h1{margin:24px 0 28px;font-weight:500;font-size:clamp(52px,6.2vw,84px);line-height:1.2;letter-spacing:-.035em}
 html[lang="en"] h1{font-weight:600;font-size:clamp(52px,6.8vw,88px);line-height:1.06;letter-spacing:-.06em}
 i{color:var(--red);font-style:normal}
 p{color:var(--soft);max-width:58ch;margin:0 0 1em}
@@ -75,7 +75,7 @@ html[lang="en"] .about-copy p{font-size:17.5px;line-height:1.65}
  header,footer,nav,.controls{font-size:14px}
  .hero,section,.about-block,.about-hero{grid-template-columns:100%;gap:24px}
  .hero{min-height:0;padding:38px 0 12px}
- h1{font-size:12vw}
+ h1{font-size:13.2vw}
  html[lang="en"] h1{font-size:13.2vw}
  .vision-art{max-width:520px;margin:auto}
  .about-hero{padding:34px 0 10px}
