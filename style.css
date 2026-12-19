@@ -60,9 +60,9 @@ html[lang="en"] .about-hero p{font-size:20.5px;line-height:1.62;letter-spacing:-
 .about-block{display:grid;grid-template-columns:27% 73%;border-top:1px solid var(--line);padding:42px 0 54px}
 .about-block>h2::before{content:"";display:block;width:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--red));margin-bottom:10px}
 .timeline{list-style:none;margin:0;padding:0}
-.timeline li{display:grid;grid-template-columns:108px 1fr;gap:22px}
+.timeline li{display:grid;grid-template-columns:126px 1fr;gap:22px}
 .timeline li+li{margin-top:30px;padding-top:30px;border-top:1px solid var(--line)}
-.timeline time{font-size:14px;letter-spacing:.02em;color:var(--blue);padding-top:5px;white-space:nowrap}
+.timeline time{font:14px/1.6 var(--font-en);letter-spacing:.02em;color:var(--blue);padding-top:5px;white-space:nowrap}
 .timeline h3{margin:0 0 6px;font-size:17.5px;font-weight:600;line-height:1.5;letter-spacing:-.01em}
 html[lang="en"] .timeline h3{font-size:20.5px}
 .timeline p{margin:2px 0;font-size:15.5px;line-height:1.85;max-width:56ch}
@@ -171,8 +171,9 @@ html[lang="en"] .essay .essay-link{font-size:16px}
  html[lang="en"] .topic-copy .question{font-size:23px}
  .portrait{width:min(68%,232px);justify-self:center;order:-1}
  section,.about-block{padding:28px 0 38px}
- .timeline li{grid-template-columns:94px 1fr;gap:14px}
- footer{font-size:14px;gap:14px}
+ .timeline li{grid-template-columns:106px 1fr;gap:14px}
+ .timeline time{font-size:13px}
+ footer{font-size:14px;gap:10px 14px;flex-wrap:wrap}
 }
 @media(max-width:420px){
  .timeline li{grid-template-columns:1fr;gap:0}
