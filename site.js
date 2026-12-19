@@ -35,6 +35,14 @@ const headings = {
     zh: '研究 · 常帅',
     en: 'Research · Shuai Chang',
   },
+  publications: {
+    zh: '论文 · 常帅',
+    en: 'Publications · Shuai Chang',
+  },
+  writing: {
+    zh: '随笔 · 常帅',
+    en: 'Writing · Shuai Chang',
+  },
 };
 
 function updateLabels() {
