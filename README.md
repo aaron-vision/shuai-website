@@ -73,13 +73,15 @@ src/
 ├── components/              # 五个页面及随笔详情的共享模板
 ├── pages/                   # 中文根路径、/en/ 英文路径和随笔动态路由
 ├── lib/                     # 内容读取、路由、页面元信息
-├── scripts/site.js          # 主题切换与首页环线
+├── scripts/site.js          # 主题切换
 └── styles/global.css
 content/                     # Obsidian 公开内容的生成副本
 public/assets/               # 仅登记过的公开图片和图标
 test/                        # Node 内置测试框架的自动测试
 docs/                        # 架构、内容、部署、排障、决策和优化记录
 ```
+
+首页双眼主图、三圆彩弧标志与主题图形分别在 `HomePage.astro`、`BrandMark.astro`、`TopicArt.astro` 中生成静态 SVG。深浅主题颜色和线宽见 `global.css`。
 
 - [架构说明](docs/architecture.md)
 - [内容维护指南](docs/content-guide.md)

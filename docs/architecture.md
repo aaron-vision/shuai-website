@@ -16,7 +16,7 @@
 - 无英文译文的随笔在英文列表以 `.content-fallback[lang="zh-CN"]` 单独显示中文标题/摘要，并标注中文原文；CSS 仅对该类回退内容放行，不改变普通双语配对隐藏规则。
 - 语言按钮是普通 `<a id="language">`，链接到当前页面另一语言的对应地址或另一语言列表/原文；不依赖 JS，也不因本地存储把显式访问的语言 URL 强制跳转。默认访客访问中文根路径看到中文，访问 `/en/` 看到英文。
 - 深浅模式使用 `localStorage['homepage-appearance']`，head 内联脚本避免闪烁，`site.js` 切换与更新 aria-label。
-- 首页右侧红蓝环线由 `site.js` 在 `#waves` 内生成，仅增强视觉；静态 SVG 背景完整可读。
+- 首页双眼图由 `HomePage.astro` 在构建时生成。`BrandMark.astro` 用于页头和页脚，`TopicArt.astro` 依据研究方向或论文分组的 slug 选择图形。三者均不依赖浏览器脚本。
 - 所有页面提供键盘焦点轮廓、语义化 landmark、`prefers-reduced-motion` 降级。
 
 ## 共享页面组件
@@ -48,4 +48,4 @@ src/pages/{writing,en/writing}/[slug].astro
 
 ## 有意暂缓的部分
 
-Visual Lab 本轮不制作，不创建页面、入口、内容类型或占位说明。后续加入时需新增类型映射、校验和测试、组件/路由、资源清单、sitemap 与文档，并保证演示无数据收集、安全提示和减少动态效果支持。Logo 与头像重设计也留待后续；当前只保留既有三圆 favicon、手绘头像和柔光。
+Visual Lab 本轮不制作，不创建页面、入口、内容类型或占位说明。后续加入时需新增类型映射、校验和测试、组件/路由、资源清单、sitemap 与文档，并保证演示无数据收集、安全提示和减少动态效果支持。
