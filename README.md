@@ -1,0 +1,43 @@
+# 常帅个人学术网站
+
+Astro 静态网站，部署在 GitHub Pages：
+
+<https://aaron-vision.github.io/shuai-website/>
+
+## 内容维护
+
+网站公开内容的编辑源在 Obsidian 根目录：
+
+```text
+~/Documents/obsidian/个人网站/
+```
+
+在该文件夹中编辑 Markdown 后，运行同步和检查：
+
+```bash
+cd ~/Documents/GitHub/shuai-website
+npm run check:content
+```
+
+`npm run check:content` 会把通过校验的公开内容同步到 `content/`，并检查首页、研究、论文、随笔和关于我所需的字段。私人规划笔记位于 Obsidian 的 `04_日常工作/个人网站/`，不会进入本仓库。
+
+## 本地开发
+
+```bash
+npm install
+npm run sync
+npm run dev
+```
+
+本地地址由 Astro 输出；默认部署路径为 `/shuai-website/`。
+
+```bash
+npm run build
+npm run preview
+```
+
+## 发布
+
+推送 `main` 分支后，`.github/workflows/deploy.yml` 会运行 `npm run build` 并将 `dist/` 发布到 GitHub Pages。首次迁移时需要在 GitHub 仓库的 `Settings → Pages` 把 Source 改为 **GitHub Actions**。
+
+`main` 分支上的旧版静态 HTML 仍作为回退保留；迁移验证完成后再决定是否移入归档文件夹。

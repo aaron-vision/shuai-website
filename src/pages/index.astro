@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getHome, getResearchPage, getFeaturedPapers, getWritingPage } from '../lib/content.js';
+import { withBase } from '../lib/url.js';
+
+const home = getHome();
+const { topics } = getResearchPage();
+const papers = getFeaturedPapers();
+const { featured } = getWritingPage();
+---
+<BaseLayout page="home" title="常帅 · 视觉、想象与意识" description="常帅，认知神经科学家，研究视觉、想象与意识。现任职于中山大学中山眼科中心，关注视觉想象、心盲、双眼视觉与斜视的神经机制。">
+  <article class="hero">
+    <div class="intro">
+      <div class="role"><span lang="zh-CN">{home.role_zh}</span><span lang="en">{home.role_en}</span></div>
+      <h1><span lang="zh-CN" set:html={home.headline_zh}></span><span lang="en" set:html={home.headline_en}></span></h1>
+      <p><span lang="zh-CN">{home.intro_zh}</span><span lang="en">{home.intro_en}</span></p>
+      <a class="more" href="#research"><span lang="zh-CN">{home.cta_zh}</span><span lang="en">{home.cta_en}</span>　↓</a>
+    </div>
+    <figure class="vision-art">
+      <svg viewBox="0 0 640 560" aria-hidden="true">
+        <defs>
+          <radialGradient id="blueField"><stop stop-color="#3478ff" stop-opacity=".16"/><stop offset="1" stop-color="#3478ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="redField"><stop stop-color="#ff6a4d" stop-opacity=".14"/><stop offset="1" stop-color="#ff6a4d" stop-opacity="0"/></radialGradient>
+          <linearGradient id="fade" x2="0" y2="1"><stop offset=".72" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+          <mask id="ringFade"><rect width="640" height="500" fill="url(#fade)"/></mask>
+        </defs>
+        <ellipse cx="296" cy="248" rx="208" ry="208" fill="url(#blueField)"/>
+        <ellipse cx="410" cy="238" rx="196" ry="196" fill="url(#redField)"/>
+        <g id="waves" fill="none" mask="url(#ringFade)"></g>
+        <circle cx="354" cy="240" r="3" fill="var(--ink)" opacity=".75"/>
+      </svg>
+    </figure>
+  </article>
+
+  <section id="research">
+    <h2><span lang="zh-CN">研究方向</span><span lang="en">Research</span></h2>
+    <div>
+      {topics.map((topic, i) => (
+        <details open={i === 0}>
+          <summary><span lang="zh-CN">{topic.title_zh}</span><span lang="en">{topic.title_en}</span></summary>
+          <p><span lang="zh-CN">{topic.summary_zh}</span><span lang="en">{topic.summary_en}</span></p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section id="papers">
+    <h2><span lang="zh-CN">代表论文</span><span lang="en">Selected papers</span></h2>
+    <div>
+      {papers.map((paper) => (
+        <a href={paper.doi}>
+          <small>{paper.year} · {paper.journal}</small>
+          <span set:html={paper.title}></span> ↗
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {featured && (
+    <section id="writing">
+      <h2><span lang="zh-CN">科学随笔</span><span lang="en">Writing</span></h2>
+      <div>
+        <details>
+          <summary><span lang="zh-CN">{featured.zh.data.title}</span><span lang="en">{featured.en?.data.title || featured.zh.data.title}</span></summary>
+          <div lang="zh-CN" set:html={featured.zh.excerptHtml}></div>
+          <div lang="en" set:html={featured.en?.excerptHtml || featured.zh.excerptHtml}></div>
+          <a href={withBase(`writing.html#${featured.slug}`)}><span lang="zh-CN">阅读全文 ↗</span><span lang="en">Read the essay ↗</span></a>
+          {featured.zh.data.link_url && (
+            <a href={featured.zh.data.link_url}><span lang="zh-CN">{featured.zh.data.link_label}</span><span lang="en">{featured.en?.data.link_label || featured.zh.data.link_label}</span></a>
+          )}
+        </details>
+      </div>
+    </section>
+  )}
+</BaseLayout>
