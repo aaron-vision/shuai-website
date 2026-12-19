@@ -31,6 +31,47 @@ export function makePaper(overrides = {}) {
   };
 }
 
+export function paperBlock(paper) {
+  const lines = [
+    `### ${paper.title}`,
+    '',
+    `- id: ${paper.id}`,
+    `- year: ${paper.year}`,
+    `- role: ${paper.role}`,
+    `- authors: ${paper.authors}`,
+    `- journal: ${paper.journal}`,
+    `- volume: ${paper.volume}`,
+    `- issue: ${paper.issue ?? ''}`,
+    `- pages: ${paper.pages}`,
+    `- doi: ${paper.doi}`,
+    `- featured_home: ${Boolean(paper.featured_home)}`,
+  ];
+  if (paper.featured_home && paper.featured_order !== undefined) lines.push(`- featured_order: ${paper.featured_order}`);
+  return lines.join('\n');
+}
+
+export function publicationBody(papers = [], coauthors = []) {
+  const sections = [];
+  if (papers.length) sections.push(`## 主要作者\n\n${papers.map(paperBlock).join('\n\n')}`);
+  if (coauthors.length) sections.push(`## 其他合作\n\n${coauthors.map(paperBlock).join('\n\n')}`);
+  return `${sections.join('\n\n')}\n`;
+}
+
+export function publicationDoc({ frontmatter = {}, papers = [makePaper()], coauthors = [] } = {}) {
+  const data = {
+    type: 'publication-group',
+    publish: true,
+    order: 1,
+    slug: 'example',
+    title_zh: '示例',
+    title_en: 'Example',
+    subtitle_zh: '副题',
+    subtitle_en: 'Subtitle',
+    ...frontmatter,
+  };
+  return matter.stringify(publicationBody(papers, coauthors), data);
+}
+
 export function validDocs({ extraEssay = null } = {}) {
   const docs = new Map();
   const add = (rel, data, body = '') => docs.set(rel, matter.stringify(body, data));
@@ -95,12 +136,7 @@ export function validDocs({ extraEssay = null } = {}) {
     ...pair('papers_label', '论文', 'Papers'),
     paper_ids: ['chang-2025-example'],
   }, '## 中文\n\n正文。\n\n## English\n\nBody.\n');
-  add('固定内容/论文/01-示例.md', {
-    type: 'publication-group', publish: true, order: 1, slug: 'example',
-    ...pair('title', '示例', 'Example'),
-    ...pair('subtitle', '副题', 'Subtitle'),
-    papers: [makePaper()],
-  });
+  docs.set('固定内容/论文/01-示例.md', publicationDoc());
   add('固定内容/项目/01-示例.md', {
     type: 'project', publish: true, order: 1, role: 'pi', dates: '2025–2026',
     ...pair('funder', '基金', 'Funder'),

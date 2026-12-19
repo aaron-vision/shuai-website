@@ -34,7 +34,7 @@ export const REQUIRED_FIELDS = Object.freeze({
   'writing-index': pair('title', 'headline', 'lead'),
   'research-topic': pair('title', 'subtitle', 'question', 'summary', 'papers_label')
     .concat('order', 'index', 'slug', 'paper_ids'),
-  'publication-group': pair('title', 'subtitle').concat('order', 'slug', 'papers'),
+  'publication-group': pair('title', 'subtitle').concat('order', 'slug'),
   project: pair('title', 'funder').concat('order', 'role', 'dates'),
   essay: ['slug', 'lang', 'title', 'category', 'order', 'featured_home', 'publish'],
   work: pair('dates', 'title', 'subtitle', 'description').concat('order'),

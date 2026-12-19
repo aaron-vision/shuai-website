@@ -4,7 +4,6 @@ import {
   ALLOWED_FIELDS,
   BILINGUAL_GROUPS,
   FEATURED_LIMIT,
-  PAPER_FIELDS,
   PRIMARY_ROLES,
   ROLE_EN,
   REQUIRED_FIELDS,
@@ -150,30 +149,8 @@ export function validateStore(store, { root = process.cwd(), baseline = null } =
         errors.push(`${file}: essay_slugs 格式错误`);
       }
     }
-    if (data.type === 'publication-group') {
-      if (!SLUG_RE.test(String(data.slug))) errors.push(`${file}: slug 只能使用小写字母、数字和连字符`);
-      if (!Array.isArray(data.papers) || data.papers.length === 0) errors.push(`${file}: papers 至少需要一条论文记录`);
-      for (const paper of Array.isArray(data.papers) ? data.papers : []) {
-        for (const key of Object.keys(paper || {})) {
-          if (!PAPER_FIELDS.includes(key)) errors.push(`${file}: 论文记录含不允许的字段 "${key}"`);
-        }
-        if (!SLUG_RE.test(String(paper.id || ''))) errors.push(`${file}: 论文 id 缺少或格式错误`);
-        if (!/^\d{4}$/.test(String(paper.year ?? '')) || Number(paper.year) < 1900 || Number(paper.year) > 2100) {
-          errors.push(`${file}: 论文 ${paper.id || '?'} 年份格式错误`);
-        }
-        if (!Object.hasOwn(ROLE_EN, paper.role)) errors.push(`${file}: 论文 ${paper.id || '?'} 作者角色不合法`);
-        for (const key of ['authors', 'title', 'journal', 'volume', 'pages', 'doi']) {
-          if (!isText(paper[key])) errors.push(`${file}: 论文 ${paper.id || '?'} 缺少 ${key === 'doi' ? 'DOI' : key}`);
-        }
-        if (isText(paper.doi) && !DOI_RE.test(paper.doi)) errors.push(`${file}: 论文 ${paper.id || '?'} DOI 格式应为 https://doi.org/...`);
-        if (isText(paper.authors) && !paper.authors.includes('Chang, S.')) {
-          errors.push(`${file}: 论文 ${paper.id || '?'} 作者串缺少 Chang, S.`);
-        }
-        if (typeof paper.featured_home !== 'boolean') errors.push(`${file}: 论文 ${paper.id || '?'} featured_home 必须是布尔值`);
-        if (paper.featured_home && !Number.isInteger(Number(paper.featured_order))) {
-          errors.push(`${file}: 首页论文 ${paper.id || '?'} 需要整数 featured_order`);
-        }
-      }
+    if (data.type === 'publication-group' && !SLUG_RE.test(String(data.slug))) {
+      errors.push(`${file}: slug 只能使用小写字母、数字和连字符`);
     }
     if (data.type === 'project' && !['pi', 'participant'].includes(data.role)) errors.push(`${file}: role 必须为 pi 或 participant`);
     if (data.type === 'essay') {
@@ -216,11 +193,28 @@ export function validateStore(store, { root = process.cwd(), baseline = null } =
 
   const paperIds = new Map();
   const paperDois = new Map();
-  for (const group of store.getPublicationsPage().groups) {
+  const paperGroups = store.getPublicationsPage().groups;
+  if (paperGroups.length === 0) errors.push('论文分组不能为空');
+  for (const group of paperGroups) {
     for (const paper of [...group.primary, ...group.coauthor]) {
+      if (!SLUG_RE.test(String(paper.id || ''))) errors.push(`论文 id 缺少或格式错误：${paper.id || '?'}`);
+      if (!/^\d{4}$/.test(String(paper.year ?? '')) || Number(paper.year) < 1900 || Number(paper.year) > 2100) {
+        errors.push(`论文 ${paper.id || '?'} 年份格式错误`);
+      }
+      if (!Object.hasOwn(ROLE_EN, paper.roleZh)) errors.push(`论文 ${paper.id || '?'} 作者角色不合法`);
+      for (const key of ['authors', 'title', 'journal', 'volume', 'pages', 'doi']) {
+        if (!isText(paper[key])) errors.push(`论文 ${paper.id || '?'} 缺少 ${key === 'doi' ? 'DOI' : key}`);
+      }
+      if (isText(paper.doi) && !DOI_RE.test(paper.doi)) errors.push(`论文 ${paper.id || '?'} DOI 格式应为 https://doi.org/...`);
+      if (isText(paper.authors) && !paper.authors.includes('Chang, S.')) {
+        errors.push(`论文 ${paper.id || '?'} 作者串缺少 Chang, S.`);
+      }
+      if (paper.featuredHome && !Number.isInteger(paper.featuredOrder)) {
+        errors.push(`首页论文 ${paper.id || '?'} 需要整数 featured_order`);
+      }
       if (paperIds.has(paper.id)) errors.push(`论文 id 重复：${paper.id}`);
       paperIds.set(paper.id, paper.id);
-      if (paper.doi) {
+      if (paper.doi && DOI_RE.test(paper.doi)) {
         const doiKey = paper.doi.replace(/^https:\/\/doi\.org\//i, '').replace(/\/$/, '').toLowerCase();
         if (paperDois.has(doiKey)) errors.push(`论文 DOI 重复：${paper.doi}`);
         paperDois.set(doiKey, paper.id);

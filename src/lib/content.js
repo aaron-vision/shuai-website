@@ -90,6 +90,87 @@ export function normalizePaper(raw, group = {}) {
   return paper;
 }
 
+// 论文分组正文格式：## 主要作者 / ## 其他合作 下的 ### 标题 + 字段列表。
+// 不使用 YAML 对象数组，便于在 Obsidian 正文中直接阅读和编辑。
+const PAPER_BODY_FIELDS = new Set([
+  'id', 'year', 'role', 'authors', 'journal', 'volume', 'issue', 'pages',
+  'doi', 'featured_home', 'featured_order',
+]);
+const PAPER_REQUIRED_BODY_FIELDS = ['id', 'year', 'role', 'authors', 'journal', 'volume', 'pages', 'doi'];
+
+export function parsePublicationBody(markdown, file = '') {
+  const lines = String(markdown || '').split(/\r?\n/);
+  const papers = [];
+  let section = null;
+  let current = null;
+
+  const finish = () => {
+    if (!current) return;
+    const missing = PAPER_REQUIRED_BODY_FIELDS.filter((key) => !Object.hasOwn(current.fields, key) || !String(current.fields[key]).trim());
+    if (missing.length) {
+      throw new Error(`${file}:${current.line} 论文「${current.title || '未命名'}」缺少字段：${missing.map((key) => (key === 'doi' ? 'DOI' : key)).join('、')}`);
+    }
+    if (typeof current.fields.featured_home === 'string') {
+      if (!['true', 'false'].includes(current.fields.featured_home)) {
+        throw new Error(`${file}:${current.line} 论文 ${current.fields.id} 的 featured_home 只能是 true 或 false`);
+      }
+      current.fields.featured_home = current.fields.featured_home === 'true';
+    } else {
+      current.fields.featured_home = current.fields.featured_home === true;
+    }
+    if (current.fields.featured_order !== undefined) {
+      if (!/^\d+$/.test(String(current.fields.featured_order))) {
+        throw new Error(`${file}:${current.line} 论文 ${current.fields.id} 的 featured_order 必须是整数`);
+      }
+      current.fields.featured_order = Number(current.fields.featured_order);
+    }
+    papers.push({ ...current.fields, title: current.title });
+    current = null;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const lineNumber = i + 1;
+    const trimmed = lines[i].trim();
+    if (!trimmed) continue;
+    if (/^##\s+主要作者\s*$/.test(trimmed)) {
+      finish();
+      section = 'primary';
+      continue;
+    }
+    if (/^##\s+其他合作\s*$/.test(trimmed)) {
+      finish();
+      section = 'coauthor';
+      continue;
+    }
+    if (/^###\s+/.test(trimmed)) {
+      if (!section) throw new Error(`${file}:${lineNumber} 论文标题必须放在「## 主要作者」或「## 其他合作」小节下`);
+      finish();
+      const title = trimmed.replace(/^###\s+/, '').trim();
+      if (!title) throw new Error(`${file}:${lineNumber} 论文标题不能为空`);
+      current = { title, fields: {}, line: lineNumber };
+      continue;
+    }
+    if (/^#{1,6}\s+/.test(trimmed)) {
+      throw new Error(`${file}:${lineNumber} 无法识别的小节标题；只允许「## 主要作者」「## 其他合作」和「### 论文标题」`);
+    }
+    if (trimmed.startsWith('- ')) {
+      if (!current) throw new Error(`${file}:${lineNumber} 字段列表必须写在论文「### 标题」下面`);
+      const match = trimmed.match(/^-\s+([a-z_]+):\s*(.*)$/);
+      if (!match) throw new Error(`${file}:${lineNumber} 字段格式应为「- 字段名: 内容」`);
+      const [, key, rawValue] = match;
+      if (key === 'title') throw new Error(`${file}:${lineNumber} 论文标题请直接写在「### 标题」中，不要重复写 title 字段`);
+      if (!PAPER_BODY_FIELDS.has(key)) throw new Error(`${file}:${lineNumber} 未知论文字段 "${key}"`);
+      if (Object.hasOwn(current.fields, key)) throw new Error(`${file}:${lineNumber} 重复的论文字段 "${key}"`);
+      current.fields[key] = rawValue.trim();
+      continue;
+    }
+    throw new Error(`${file}:${lineNumber} 论文正文只允许标题和「- 字段名: 内容」列表，请检查这一行`);
+  }
+  finish();
+  if (papers.length === 0) throw new Error(`${file}: 论文分组正文至少需要一条「### 标题」论文记录`);
+  return papers;
+}
+
 function sortEssays(a, b) {
   const da = a.dateKey || '';
   const db = b.dateKey || '';
@@ -140,10 +221,10 @@ export function createContentStore({ dir = CONTENT_DIR, files = null } = {}) {
   const papersById = new Map();
   const groups = byType('publication-group')
     .sort(sortByOrder)
-    .map(({ data }, groupIndex) => {
+    .map(({ data, body, file }, groupIndex) => {
       const primary = [];
       const coauthor = [];
-      for (const rawPaper of Array.isArray(data.papers) ? data.papers : []) {
+      for (const rawPaper of parsePublicationBody(body, file)) {
         const paper = normalizePaper(rawPaper, data);
         if (papersById.has(paper.id)) throw new Error(`重复的论文 id：${paper.id}`);
         papersById.set(paper.id, paper);

@@ -14,7 +14,7 @@
 |---|---|---|
 | `home`、`research-index`、`publications-index`、`writing-index`、`about` | `固定内容/页面/` | 五个页面各恰好一份 |
 | `research-topic` | `固定内容/研究/` | 正文必须包含 `## 中文` 与 `## English`；用 `paper_ids` 引用论文，`essay_slugs` 可选 |
-| `publication-group` | `固定内容/论文/` | 在 `papers` 列表中维护结构化论文记录 |
+| `publication-group` | `固定内容/论文/` | 在正文 `## 主要作者` / `## 其他合作` 下用 `### 标题` + `- 字段: 值` 维护论文记录（不用 YAML `papers`） |
 | `project` | `固定内容/项目/` | `role: pi` 或 `participant` |
 | `work`、`education` | `固定内容/工作经历/`、`固定内容/教育经历/` | 按 `order` 升序，当前为时间倒序 |
 | `essay` | `随笔/` | 中文必需，英文可选；同一 `slug` 一对文件 |
@@ -23,32 +23,52 @@
 
 ## 3. 论文：单一数据源
 
-在 `固定内容/论文/*.md` 的 `papers:` 列表维护每篇论文：
+论文只在 `固定内容/论文/*.md` 的**正文**中维护一次；frontmatter 只保留 `type`、`publish`、`order`、`slug`、`title_zh/en`、`subtitle_zh/en`，不再包含 `papers` 属性。每篇论文是一个 `### 论文标题` 小节，下面逐行写 `- 字段名: 内容`：
 
-```yaml
+```markdown
+## 主要作者
+
+### Imageless imagery in aphantasia revealed by early visual cortex decoding
+
 - id: chang-2025-aphantasia
-  year: 2025
-  role: 第一作者
-  authors: 'Chang, S., Zhang, X., Cao, Y., Pearson, J., & Meng, M.'
-  title: Imageless imagery in aphantasia revealed by early visual cortex decoding
-  journal: Current Biology
-  volume: '35'
-  issue: '3'
-  pages: 591–599.e4
-  doi: 'https://doi.org/10.1016/j.cub.2024.12.012'
-  featured_home: true
-  featured_order: 1
+- year: 2025
+- role: 第一作者
+- authors: Chang, S., Zhang, X., Cao, Y., Pearson, J., & Meng, M.
+- journal: Current Biology
+- volume: 35
+- issue: 3
+- pages: 591–599.e4
+- doi: https://doi.org/10.1016/j.cub.2024.12.012
+- featured_home: true
+- featured_order: 1
+
+## 其他合作
+
+### 合作论文标题
+
+- id: coauthor-2025-topic
+- year: 2025
+- role: 合作作者
+- authors: Other, A., Chang, S., & Another, B.
+- journal: Journal Name
+- volume: 5
+- issue: 1
+- pages: 20–30
+- doi: https://doi.org/10.1000/topic
+- featured_home: false
 ```
 
-规则：
+正文解析器 `parsePublicationBody` 的规则：
 
-- `id` 全局唯一，小写字母/数字/连字符；发布后不要改动。`doi` 全局唯一且必须为 `https://doi.org/...`；卷、期、页码为字符串，无期号可留空 `issue: ''`。
-- `role` 只能是：第一作者、共同第一作者、通讯作者、共同通讯作者、合作作者。`合作作者` 自动进入折叠的“其他合作”，其他角色进入“主要作者”。
-- `authors` 使用已核实的作者顺序，必须包含 `Chang, S.`；完整引用由结构化字段渲染，`Chang, S.` 会被突出显示。
+- 只允许 `## 主要作者`、`## 其他合作`、`### 论文完整标题` 和 `- 字段名: 内容` 行；正文不写解释段落，避免编辑内容被漏读。没有某类时可省略该小节，但至少保留一篇论文。
+- 必填字段：`id`、`year`、`role`、`authors`、`journal`、`volume`、`pages`、`doi`；`issue` 可省略或留空（`- issue:`）；`featured_home` 省略时为 `false`，若写必须为 `true`/`false`；`featured_order` 在首页论文上必须是整数。标题来自 `###`，不允许再写 `title` 字段。
+- `id` 全局唯一，小写字母/数字/连字符；发布后不要改动。`doi` 全局唯一且必须为 `https://doi.org/...`。未知字段、重复字段、缺字段、格式错误会报告文件及行号并阻止同步/构建。
+- `role` 只能是：第一作者、共同第一作者、通讯作者、共同通讯作者、合作作者。`合作作者` 自动归入折叠的“其他合作”，其他角色归入“主要作者”。
+- `authors` 使用已核实顺序，必须包含 `Chang, S.`；完整引用由结构化字段组装，`Chang, S.` 会被加粗。
 - `featured_home: true` 的论文进入首页代表论文，按 `featured_order` 排序，最多 4 篇；`featured_order` 在首页论文中唯一。
-- 研究方向的 `paper_ids` 按顺序引用代表论文。同一论文在首页、研究页、论文页和随笔详情复用同一记录。
-- 缺失 DOI、作者或年份、重复 ID/DOI、悬空引用均会阻止校验。
-- 新增论文不需要修改 JavaScript 或固定数量。`content-baseline.json` 会随安全同步更新；数量减少会阻止同步，需明确确认。
+- 研究方向的 `paper_ids` 按顺序引用代表论文；同一论文在首页、研究页、论文页和随笔详情复用。
+- 缺失 DOI、作者、年份，重复 ID/DOI，悬空引用均会阻止校验；新增论文不需要改 JavaScript 或固定数量。`content-baseline.json` 随安全同步更新，数量减少需要确认。
+- 模板：`模板/论文录入模板.md` 与 `模板/论文分组模板.md`。
 
 ## 4. 随笔
 

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import matter from 'gray-matter';
-import { createContentStore, essayDateKey } from '../src/lib/content.js';
+import { createContentStore, essayDateKey, parsePublicationBody } from '../src/lib/content.js';
 import { compareStats, statsFromStore, summarizeStats, validateContentFiles } from '../scripts/lib/validate.mjs';
-import { makePaper, makeRepoWithImage, validDocs } from './helpers.mjs';
+import { makePaper, makeRepoWithImage, publicationDoc, validDocs } from './helpers.mjs';
 
 // 避免直接修改 gray-matter 缓存里的对象，测试之间保持隔离。
 const parseDoc = (raw) => structuredClone(matter(raw));
@@ -22,11 +22,8 @@ test('最小有效内容通过结构校验，数量来自数据而非固定常�
   assert.equal(first.stats.counts.researchTopics, 1);
 
   const addedPaper = makePaper({ id: 'extra-2020', year: 2020, doi: 'https://doi.org/10.1000/extra', featured_home: false });
-  delete addedPaper.featured_order;
   const extraFiles = validDocs();
-  const doc = parseDoc(extraFiles.get('固定内容/论文/01-示例.md'));
-  doc.data.papers.push(addedPaper);
-  extraFiles.set('固定内容/论文/01-示例.md', matter.stringify(doc.content, doc.data));
+  extraFiles.set('固定内容/论文/01-示例.md', publicationDoc({ papers: [makePaper(), addedPaper] }));
   const second = validateContentFiles({ files: extraFiles, root });
   assert.deepEqual(second.errors, []);
   assert.equal(second.stats.counts.papers, 2);
@@ -36,10 +33,9 @@ test('最小有效内容通过结构校验，数量来自数据而非固定常�
 test('拒绝重复 DOI、未知论文关联和危险标题标签', () => {
   const root = makeRepoWithImage();
   const duplicate = validDocs();
-  const pub = parseDoc(duplicate.get('固定内容/论文/01-示例.md'));
-  pub.data.papers.push(makePaper({ id: 'dup-2024', year: 2024, featured_home: false }));
-  delete pub.data.papers[1].featured_order;
-  duplicate.set('固定内容/论文/01-示例.md', matter.stringify('', pub.data));
+  duplicate.set('固定内容/论文/01-示例.md', publicationDoc({
+    papers: [makePaper(), makePaper({ id: 'dup-2024', year: 2024, featured_home: false })],
+  }));
   const duplicateResult = validateContentFiles({ files: duplicate, root });
   assert.ok(duplicateResult.errors.some((e) => e.includes('DOI 重复')));
 
@@ -123,11 +119,8 @@ test('基线检测数量与论文 ID 的意外减少，但允许新增', () => {
   const small = validateContentFiles({ files: validDocs(), root });
   const baseline = statsFromStore(small.store);
   const files = validDocs();
-  const pub = parseDoc(files.get('固定内容/论文/01-示例.md'));
   const added = makePaper({ id: 'new-2024', year: 2024, doi: 'https://doi.org/10.1000/new', featured_home: false });
-  delete added.featured_order;
-  pub.data.papers.push(added);
-  files.set('固定内容/论文/01-示例.md', matter.stringify('', pub.data));
+  files.set('固定内容/论文/01-示例.md', publicationDoc({ papers: [makePaper(), added] }));
   const grown = validateContentFiles({ files, root });
   const addition = compareStats(grown.stats, baseline);
   assert.equal(addition.reductions.length, 0);
@@ -141,14 +134,52 @@ test('基线检测数量与论文 ID 的意外减少，但允许新增', () => {
 });
 
 test('同一论文来源复用到研究和首页，缺失 DOI 与非本人作者会报错', () => {
+  const root = makeRepoWithImage();
+  const missingDoi = validDocs();
+  missingDoi.set('固定内容/论文/01-示例.md', publicationDoc({ papers: [{ ...makePaper(), doi: '' }] }));
+  const missingResult = validateContentFiles({ files: missingDoi, root });
+  assert.ok(missingResult.errors.some((e) => e.includes('DOI')));
+
+  const otherAuthor = validDocs();
+  otherAuthor.set('固定内容/论文/01-示例.md', publicationDoc({ papers: [{ ...makePaper(), authors: 'Other, A.' }] }));
+  const authorResult = validateContentFiles({ files: otherAuthor, root });
+  assert.ok(authorResult.errors.some((e) => e.includes('Chang, S.')));
+});
+
+test('论文写在正文小节中：标题来自 ###，支持主要作者/其他合作与可选字段', () => {
   const files = validDocs();
-  const pub = parseDoc(files.get('固定内容/论文/01-示例.md'));
-  pub.data.papers[0].doi = '';
-  pub.data.papers[0].authors = 'Other, A.';
-  files.set('固定内容/论文/01-示例.md', matter.stringify('', pub.data));
-  const result = validateContentFiles({ files, root: makeRepoWithImage() });
-  assert.ok(result.errors.some((e) => e.includes('DOI')));
-  assert.ok(result.errors.some((e) => e.includes('Chang, S.')));
+  files.set('固定内容/论文/01-示例.md', publicationDoc({
+    papers: [makePaper()],
+    coauthors: [{
+      ...makePaper({ id: 'coauthor-2024', year: 2024, role: '合作作者', featured_home: false, doi: 'https://doi.org/10.1000/co' }),
+      issue: '',
+      title: 'A co-authored paper: subtitle here',
+      featured_order: undefined,
+    }],
+  }));
+  const store = createContentStore({ files });
+  const groups = store.getPublicationsPage().groups;
+  assert.equal(groups[0].primary.length, 1);
+  assert.equal(groups[0].coauthor.length, 1);
+  assert.equal(groups[0].primary[0].title, 'An example paper');
+  assert.equal(groups[0].coauthor[0].title, 'A co-authored paper: subtitle here');
+  assert.equal(groups[0].coauthor[0].roleEn, 'Co-author');
+  assert.equal(groups[0].coauthor[0].issue, '');
+  assert.equal(groups[0].coauthor[0].featuredHome, false);
+  assert.equal(groups[0].primary[0].featuredOrder, 1);
+});
+
+test('论文正文格式错误会给出位置和原因', () => {
+  assert.throws(() => parsePublicationBody('### No section\n\n- id: x\n', 'paper.md'), /必须放在/);
+  const missing = publicationDoc({ papers: [makePaper()] }).replace('- journal: Current Biology\n', '');
+  assert.throws(() => parsePublicationBody(missing.split('---').slice(2).join('---'), 'paper.md'), /缺少字段：journal/);
+  assert.throws(() => parsePublicationBody('## 主要作者\n\n### Title\n\n- journals: x\n', 'paper.md'), /未知论文字段 "journals"/);
+  assert.throws(() => parsePublicationBody('## 主要作者\n\n### Title\n\n- title: Duplicate\n', 'paper.md'), /不要重复写 title/);
+  assert.throws(() => parsePublicationBody('## 主要作者\n\n### Title\n\n- year: 2025\n说明文字\n', 'paper.md'), /只允许标题/);
+  const badBoolean = publicationDoc({ papers: [makePaper()] }).split('---').slice(2).join('---').replace('- featured_home: true', '- featured_home: yes');
+  assert.throws(() => parsePublicationBody(badBoolean, 'paper.md'), /featured_home 只能是 true 或 false/);
+  assert.throws(() => parsePublicationBody('## 其他合作\n\n### Title\n\n- id: ok\n\n## 主要作者\n\n- id: orphan\n', 'paper.md'), /字段列表|缺少/);
+  assert.throws(() => parsePublicationBody('## 主要作者\n\n说明', 'paper.md'), /只允许标题/);
 });
 
 test('统计摘要包含各内容类型', () => {
