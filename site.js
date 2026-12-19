@@ -2,33 +2,57 @@ const root = document.documentElement;
 const theme = document.querySelector('#theme');
 const language = document.querySelector('#language');
 const waves = document.querySelector('#waves');
+const page = document.body.dataset.page || 'home';
 
-// 两组静态圆弧，颜色跟随页面外观。
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 22; i++) {
-    const ring = document.createElementNS(waves.namespaceURI, 'circle');
-    ring.setAttribute('cx', 320 + side * 66);
-    ring.setAttribute('cy', 246);
-    ring.setAttribute('r', 115 + i * 5.7);
-    ring.setAttribute('stroke', side < 0 ? 'var(--wave)' : 'var(--red)');
-    ring.setAttribute('stroke-width', 1.6);
-    ring.setAttribute('opacity', 0.95 - i * 0.032);
-    waves.append(ring);
+// 主页右侧：红蓝两组重叠的静态环线。
+if (waves) {
+  const svgNS = waves.namespaceURI;
+  for (const [cx, color, direction] of [[296, 'var(--wave)', -1], [410, 'var(--red)', 1]]) {
+    for (let i = 0; i < 23; i++) {
+      const ring = document.createElementNS(svgNS, 'circle');
+      ring.setAttribute('cx', cx);
+      ring.setAttribute('cy', 242);
+      ring.setAttribute('r', 84 + i * 4.9);
+      ring.setAttribute('stroke', color);
+      ring.setAttribute('stroke-width', 1.5);
+      ring.setAttribute('opacity', 0.72 - i * 0.022);
+      ring.setAttribute('data-direction', direction);
+      waves.append(ring);
+    }
   }
 }
+
+const headings = {
+  home: {
+    zh: '常帅 · 视觉、想象与意识',
+    en: 'Shuai Chang · Vision, Imagination & Consciousness',
+  },
+  about: {
+    zh: '关于我 · 常帅',
+    en: 'About · Shuai Chang',
+  },
+};
 
 function updateLabels() {
   const en = root.lang === 'en';
   const light = root.classList.contains('light');
   language.textContent = en ? '中文' : 'English';
-  theme.title = en ? (light ? 'Dark mode' : 'Light mode') : (light ? '切换到深色' : '切换到浅色');
+  language.setAttribute('aria-label', en ? 'Switch to Chinese' : '切换到英文');
+  theme.title = en ? (light ? 'Switch to dark mode' : 'Switch to light mode') : (light ? '切换到深色' : '切换到浅色');
   theme.setAttribute('aria-label', theme.title);
-  document.title = en ? 'Shuai Chang · Vision, Imagination & Consciousness' : '常帅 · 视觉、想象与意识';
+  document.title = headings[page][en ? 'en' : 'zh'];
 }
+
+// 新访客默认中文；手动选择的语言和外观在页面间保留。
+try {
+  if (localStorage.getItem('shuai-site-language') === 'en') root.lang = 'en';
+} catch {}
 language.onclick = () => {
   root.lang = root.lang === 'en' ? 'zh-CN' : 'en';
+  try { localStorage.setItem('shuai-site-language', root.lang === 'en' ? 'en' : 'zh'); } catch {}
   updateLabels();
 };
+
 theme.onclick = () => {
   const light = root.classList.toggle('light');
   try { localStorage.setItem('homepage-appearance', light ? 'light' : 'dark'); } catch {}
