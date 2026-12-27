@@ -4,11 +4,14 @@ import { withBase } from '../lib/url.js';
 import { essayPath, essaySwitchPath, pagePath, writingListPath } from '../lib/routes.js';
 import { stripHtml, truncate } from '../lib/page-meta.js';
 import { getAllPapers } from '../lib/content.js';
+import { inlineEssayFigures } from '../lib/figures.js';
 
 const { essay, lang = 'zh' } = Astro.props;
 const isEn = lang === 'en';
 const chosen = isEn ? essay.en : essay.zh;
 const data = chosen.data;
+const bodyHtml = inlineEssayFigures(chosen.html, { lang });
+const hasArt = bodyHtml.includes('class="essay-art-open"');
 const papers = getAllPapers();
 const paperMap = new Map(papers.map((paper) => [paper.id, paper]));
 const relatedPapers = (Array.isArray(data.paper_ids) ? data.paper_ids : [])
@@ -41,7 +44,7 @@ const backHref = withBase(writingListPath(lang));
       <span>{data.category || (isEn ? 'Essay' : '科学随笔')}</span>
     </div>
     <h1 class="essay-title">{data.title}</h1>
-    <div class="essay-body" set:html={chosen.html}></div>
+    <div class="essay-body" set:html={bodyHtml}></div>
 
     {data.link_url && (
       <p class="essay-related-link">
@@ -67,6 +70,17 @@ const backHref = withBase(writingListPath(lang));
           ))}
         </ul>
       </section>
+    )}
+
+    {hasArt && (
+      <dialog id="essay-art-dialog" class="essay-art-dialog" aria-label={isEn ? 'Illustration preview' : '插图预览'}>
+        <div class="essay-art-dialog-inner">
+          <div class="essay-art-dialog-bar">
+            <button type="button" class="essay-art-close">{isEn ? 'Close ×' : '关闭 ×'}</button>
+          </div>
+          <div class="essay-art-dialog-body"></div>
+        </div>
+      </dialog>
     )}
   </article>
 </BaseLayout>

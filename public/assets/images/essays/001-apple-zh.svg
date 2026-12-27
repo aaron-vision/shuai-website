@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 305" role="img" aria-labelledby="title">
-  <title id="title">同一只苹果的彩色图、轮廓和文字，只有彩色图标出了左上方的高光。</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 305" role="img" aria-labelledby="essay-apple-title-zh">
+  <title id="essay-apple-title-zh">同一只苹果的彩色图、轮廓和文字，只有彩色图标出了左上方的高光。</title>
   <defs>
-    <path id="fruit" d="M0 -52 C-96 -102 -94 28 -43 65 C-24 78 -14 64 0 65 C14 64 24 78 43 65 C94 28 96 -102 0 -52Z"/>
-    <path id="stem" d="M0 -46 Q1 -71 16 -87" fill="none" stroke-linecap="round"/>
-    <path id="leaf" d="M5 -70 Q-10 -102 -45 -93 Q-31 -64 5 -70Z"/>
-    <radialGradient id="red" cx=".28" cy=".25" r=".8"><stop stop-color="#ff9778"/><stop offset="1" stop-color="#b82336"/></radialGradient>
+    <path id="essay-apple-fruit" d="M0 -52 C-96 -102 -94 28 -43 65 C-24 78 -14 64 0 65 C14 64 24 78 43 65 C94 28 96 -102 0 -52Z"/>
+    <path id="essay-apple-stem" d="M0 -46 Q1 -71 16 -87" fill="none" stroke-linecap="round"/>
+    <path id="essay-apple-leaf" d="M5 -70 Q-10 -102 -45 -93 Q-31 -64 5 -70Z"/>
+    <radialGradient id="essay-apple-red" cx=".28" cy=".25" r=".8"><stop stop-color="#ff9778"/><stop offset="1" stop-color="#b82336"/></radialGradient>
   </defs>
-  <rect width="780" height="305" rx="18" fill="#f7f8fc"/>
+  <rect width="780" height="305" rx="18" fill="var(--art-bg, #101829)"/>
   <g transform="translate(126 131)">
-    <use href="#fruit" fill="url(#red)"/><use href="#stem" stroke="#73452f" stroke-width="7"/><use href="#leaf" fill="#49834d"/>
+    <use href="#essay-apple-fruit" fill="url(#essay-apple-red)"/><use href="#essay-apple-stem" stroke="#73452f" stroke-width="7"/><use href="#essay-apple-leaf" fill="#49834d"/>
     <path d="M-50 -15 Q-48 -36 -33 -40" stroke="white" stroke-width="9" stroke-linecap="round" fill="none" opacity=".8"/>
   </g>
-  <g transform="translate(374 131)" stroke="#17213a" stroke-width="3" fill="none">
-    <use href="#fruit"/><use href="#stem"/><use href="#leaf"/>
+  <g transform="translate(374 131)" stroke="var(--art-outline, #eef4ff)" stroke-width="3" fill="none">
+    <use href="#essay-apple-fruit"/><use href="#essay-apple-stem"/><use href="#essay-apple-leaf"/>
   </g>
-  <g text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="22" fill="#17213a">
+  <g text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="22" fill="var(--art-text, #eef4ff)">
     <text x="633" y="80">一只红色的苹果，</text><text x="633" y="115">顶部微凹，</text><text x="633" y="150">棕色果柄向右倾斜，</text><text x="633" y="185">旁边有一片绿叶。</text>
-    <g font-weight="600" fill="#345eca"><text x="126" y="260">彩色图</text><text x="374" y="260">轮廓</text><text x="633" y="260">文字</text></g>
+    <g font-weight="600" fill="var(--art-label, #99b6ff)"><text x="126" y="260">彩色图</text><text x="374" y="260">轮廓</text><text x="633" y="260">文字</text></g>
   </g>
 </svg>

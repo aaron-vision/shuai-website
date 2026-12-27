@@ -243,6 +243,22 @@ html[lang="en"] .essay-excerpt p{font-size:19px;line-height:1.68}
 .essay-body p:has(>a>img){margin:1.8em 0 .5em}
 .essay-body p:has(>a>img) a{display:block;cursor:zoom-in}
 .essay-body p:has(>a>img)+p em{display:block;font-size:.85em;line-height:1.6;font-style:normal;text-align:left}
+.essay-art,.essay-art-dialog{--art-bg:transparent;--art-text:var(--ink);--art-outline:var(--ink);--art-label:var(--blue);--art-arrow:#a9bad6;--art-panel-train:#1e2d4a;--art-panel-within:#28213f;--art-panel-cross:#38232b;--art-title-train:#b9ceff;--art-title-within:#d6c1ff;--art-title-cross:#ffb19c}
+:root.light .essay-art,:root.light .essay-art-dialog{--art-text:#17213a;--art-outline:#17213a;--art-label:#345eca;--art-arrow:#607196;--art-panel-train:#e7edff;--art-panel-within:#efeafa;--art-panel-cross:#ffebe4;--art-title-train:#294fac;--art-title-within:#6839ad;--art-title-cross:#a6371e}
+.essay-art{margin:1.8em 0 .5em}
+.essay-body .essay-art-open{display:block;cursor:zoom-in;border-radius:18px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.essay-art-open svg,.essay-art-dialog-body svg{display:block;width:100%;height:auto}
+.essay-body .essay-art-open:focus-visible{outline:2px solid var(--blue);outline-offset:5px}
+.essay-art+p em{display:block;font-size:.85em;line-height:1.6;font-style:normal;text-align:left}
+.essay-art+p{margin-bottom:1.8em}
+.essay-art-dialog{width:min(94vw,1120px);max-width:none;max-height:92vh;margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 80px #0008;overflow:auto}
+.essay-art-dialog::backdrop{background:rgba(4,9,19,.82)}
+.essay-art-dialog-inner{padding:10px 12px 12px}
+.essay-art-dialog-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.essay-body .essay-art-close{font-size:14px;line-height:1.4;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.essay-art-close:hover{color:var(--ink);border-color:var(--blue)}
+.essay-art-close:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html:has(.essay-art-dialog[open]){overflow:hidden}
 .essay-body p:last-child{margin-bottom:0}
 .essay-related-link{margin-top:20px!important}
 .essay .self-author{color:var(--ink);font-weight:600}
