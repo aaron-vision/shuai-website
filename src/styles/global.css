@@ -235,6 +235,14 @@ html[lang="en"] .essay-excerpt p{font-size:19px;line-height:1.68}
 .essay-back{margin:0 0 26px!important}
 .essay-back a{display:inline-block;color:var(--blue);font-size:14.5px;border-bottom:1px solid color-mix(in srgb,var(--blue) 45%,transparent);padding-bottom:2px}
 .essay-body{margin-top:4px}
+.essay-page .essay-body p,html[lang="en"] .essay-page .essay-body p{max-width:none}
+.essay-body h2{margin:1.9em 0 .8em;color:var(--ink)}
+.essay-body blockquote{margin:1.4em 0;padding-left:1em;border-left:3px solid var(--blue)}
+.essay-body a{color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
+.essay-body img{display:block;width:100%;height:auto}
+.essay-body p:has(>a>img){margin:1.8em 0 .5em}
+.essay-body p:has(>a>img) a{display:block;cursor:zoom-in}
+.essay-body p:has(>a>img)+p em{display:block;font-size:.85em;line-height:1.6;font-style:normal;text-align:left}
 .essay-body p:last-child{margin-bottom:0}
 .essay-related-link{margin-top:20px!important}
 .essay .self-author{color:var(--ink);font-weight:600}

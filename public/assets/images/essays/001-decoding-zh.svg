@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 342" role="img" aria-labelledby="title">
+  <title id="title">用尝试想象时的神经活动训练分类器，再分别用独立的想象尝试数据和实际观看数据测试。</title>
+  <rect width="780" height="342" rx="18" fill="#f7f8fc"/>
+  <rect x="80" y="23" width="620" height="70" rx="13" fill="#e7edff"/>
+  <path d="M390 93V124H205V154M390 124H575V154" fill="none" stroke="#607196" stroke-width="3"/>
+  <path d="M197 150h16l-8 11ZM567 150h16l-8 11Z" fill="#607196"/>
+  <rect x="35" y="166" width="340" height="105" rx="13" fill="#efeafa"/>
+  <rect x="405" y="166" width="340" height="105" rx="13" fill="#ffebe4"/>
+  <g text-anchor="middle" font-size="23" font-family="PingFang SC,sans-serif" fill="#17213a">
+    <g font-weight="600">
+      <text x="390" y="67" fill="#294fac">训练：用尝试想象时的神经活动训练分类器</text>
+      <text x="205" y="206" fill="#6839ad">任务内解码</text><text x="575" y="206" fill="#a6371e">跨任务解码</text>
+    </g>
+    <text x="205" y="246">测试：另一些想象尝试</text><text x="575" y="246">测试：实际观看</text>
+    <text x="390" y="317">分类器能否区分不同的目标图案？</text>
+  </g>
+</svg>

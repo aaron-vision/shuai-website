@@ -112,7 +112,8 @@ npm run sync -- --allow-reductions
 
 ## 7. 公开资源与素材归档
 
-- 允许部署的资源只有 `scripts/lib/assets.mjs` 的 `PUBLIC_ASSET_MANIFEST`：当前 5 个（3 个站点图标、手绘头像 `shuai-hand-drawn-cutout.webp`、社交分享封面 `sharing/og-cover.png`）。
+- 允许部署的资源只有 `scripts/lib/assets.mjs` 的 `PUBLIC_ASSET_MANIFEST`：当前 9 个（3 个站点图标、手绘头像、社交分享封面、001 的苹果与解码中英文 SVG 共 4 张）。
+- 文章图片按详情页位置引用：中文 `../assets/images/essays/`，英文 `../../assets/images/essays/`。使用 `[![替代文本](路径)](路径)` 单独成段，下一段用斜体图注。小屏可点击查看原图，首两段留给首页摘要。
 - `public/` 不允许未登记文件；`npm run validate` 和 `prebuild` 均会校验，`check:links` 再次检查最终 `dist/` 只能包含白名单图片和页面/元信息/`_astro` 资源。
 - 正式头像为原透明 PNG 的 900×1125 WebP 优化版本（保留透明与肩部淡出），原始 PNG、备选与原始肖像存私人 `04_日常工作/个人网站/网站素材/头像原图与备选/`，不进入仓库。历史已提交旧图不会从 Git 历史自动消失，非必要不要重写历史。
 - 分享封面源 SVG 在 `docs/assets/og-cover.svg`，输出 `public/assets/images/sharing/og-cover.png`（1200×630）。
